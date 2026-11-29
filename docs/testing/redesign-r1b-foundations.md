@@ -30,6 +30,10 @@
 | No policy violations | PASS: zero `securitypolicyviolation` on 12 pages; injected script and inline handler blocked |
 | Text and overflow sweeps run | PASS: run; one real overflow found and fixed (`/docs/instrumentation` at 320 px); small SVG text recorded against D-07 (as low as 3.5 px), D-10, D-09 |
 
+## Owner decisions
+- 2026-11-29: CSP policy (incl. the `upgrade-insecure-requests` condition) and contract change CC-02 approved; stack approved for merge ("Approve, merge stack"). Independent security review of the CSP remains open (owner action list).
+- Fixture API, visual baselines and Firefox/WebKit carried into the start of R2/R3.
+
 ## Findings logged for later milestones
 - `ProblemState` renders a `/login` "Sign in" link for `unauthorized`, including on demo pages, where `/login` is 404 (T-22 risk). Fix with the demo rebuild (R6) or the shared problem state.
 - Chart SVG text measured 3.5–9.2 px across widths (D-07, R4).
