@@ -59,7 +59,7 @@ body { margin: 0; font-size: 16px; line-height: 1.55; font-variant-numeric: tabu
 .btn {
   border: 1px solid var(--tf-control-border); background: var(--tf-paper); color: var(--tf-ink);
   border-radius: var(--tf-radius-md); padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; text-decoration: none;
-  display: inline-block;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
 }
 .btn:hover:not(:disabled) { background: var(--tf-sunken); }
 .btn:disabled { color: var(--tf-ink-disabled); cursor: default; }

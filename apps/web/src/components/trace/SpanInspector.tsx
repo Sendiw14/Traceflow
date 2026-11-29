@@ -6,6 +6,7 @@ import { fetchSpan } from "@/app/app/traces/[traceId]/actions";
 import { CopyButton } from "@/components/CopyButton";
 import { loginUrl } from "@/lib/login";
 import { Badge } from "@/components/ui";
+import { Icon } from "@/components/icons/Icon";
 import { scalarText, type AnyValue } from "@/lib/any-value";
 import { formatCount } from "@/lib/format";
 import type { Schemas } from "@/lib/server/data";
@@ -29,7 +30,7 @@ function Attrs({ list }: { list: Attr[] }) {
       {list.map((a) => (
         <div key={a.key} className="contents">
           <dt className="break-words text-ink-3">{a.key}</dt>
-          <dd className="m-0 min-w-0"><Value v={a.value} />{a.truncated && <span className="ml-2 text-xs text-[var(--tf-warning-text)]">⚠ value truncated</span>}</dd>
+          <dd className="m-0 min-w-0"><Value v={a.value} />{a.truncated && <span className="ml-2 inline-flex items-center gap-1 text-xs text-ink-2"><Icon name="warning" size={16} />value truncated</span>}</dd>
         </div>
       ))}
     </dl>
@@ -58,8 +59,8 @@ export function SpanInspector({ traceBase, traceId, selected, liteSpan, fullSpan
 
   if (!selected || !liteSpan) {
     return (
-      <aside aria-label="Span inspector" className="rounded-lg border border-line bg-paper p-4" data-testid="trace.inspector">
-        <p className="text-sm text-ink-3" role="status">Select a span to inspect it (Enter on a focused row).</p>
+      <aside aria-label="Span inspector" className="border-t-2 border-ink bg-paper px-1 py-3" data-testid="trace.inspector">
+        <p className="m-0 text-sm text-ink-3" role="status">Select a span to inspect it (Enter on a focused row).</p>
       </aside>
     );
   }
@@ -74,10 +75,10 @@ export function SpanInspector({ traceBase, traceId, selected, liteSpan, fullSpan
   const full = fullSpan !== null || detail !== null;
 
   return (
-    <aside aria-labelledby="inspector-h" className="rounded-lg border border-line bg-paper p-4" data-testid="trace.inspector" aria-busy={loading}>
+    <aside aria-labelledby="inspector-h" className="border-t-2 border-ink bg-paper px-1 py-3 max-md:px-4" data-testid="trace.inspector" aria-busy={loading}>
       <div className="flex items-start justify-between gap-2">
-        <h2 id="inspector-h" className="break-words text-base font-semibold" data-testid="trace.inspector.title">{heading}</h2>
-        <button type="button" className="btn px-2 py-0.5 text-xs" onClick={onClose} data-testid="trace.inspector.close">Close</button>
+        <h2 id="inspector-h" tabIndex={-1} className="m-0 break-words text-lg font-bold [font-stretch:108%]" data-testid="trace.inspector.title">{heading}</h2>
+        <button type="button" className="btn inline-flex items-center gap-1 px-2 py-1 text-sm" onClick={onClose} data-testid="trace.inspector.close"><Icon name="close" size={16} />Close</button>
       </div>
       <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
         <Badge tone={span.status.code === "error" ? "error" : span.status.code === "ok" ? "ok" : "neutral"}>status: {span.status.code}</Badge>
@@ -85,8 +86,8 @@ export function SpanInspector({ traceBase, traceId, selected, liteSpan, fullSpan
         <span className="text-ink-3">service: {span.service_name}</span>
       </p>
       {span.status.message && <p className="mt-1 break-words text-sm" data-testid="trace.inspector.status-message">Status message: {span.status.message}</p>}
-      {span.quality.negative_duration && <p role="status" className="mt-2 text-sm text-[var(--tf-warning-text)]">⚠ Negative duration: clock skew between emitter and recorder.</p>}
-      {span.quality.truncated && <p role="status" className="mt-2 text-sm text-[var(--tf-warning-text)]">⚠ Some values were truncated at ingestion.</p>}
+      {span.quality.negative_duration && <p role="status" className="mt-2 flex items-center gap-1.5 text-sm"><Icon name="clock-skew" size={16} />Negative duration: clock skew between emitter and recorder.</p>}
+      {span.quality.truncated && <p role="status" className="mt-2 flex items-center gap-1.5 text-sm"><Icon name="warning" size={16} />Some values were truncated at ingestion.</p>}
 
       <dl className="mt-3 grid grid-cols-[110px_1fr] gap-x-3 gap-y-1 text-sm">
         <dt className="text-ink-3">Span ID</dt><dd className="m-0 break-all"><span className="mono">{span.span_id}</span> <CopyButton value={span.span_id} label="span ID" testId="trace.inspector.copy-span" /></dd>
@@ -100,8 +101,8 @@ export function SpanInspector({ traceBase, traceId, selected, liteSpan, fullSpan
 
       {loading && <p role="status" className="mt-3 text-sm text-ink-3" data-state="loading">Loading span details… ({formatCount(span.attribute_count)} attributes, {formatCount(span.event_count)} events, {formatCount(span.link_count)} links)</p>}
       {settled && !settled.ok && (
-        <div role="alert" className="mt-3 rounded-md border border-error bg-[var(--tf-error-tint)] p-3 text-sm" data-state="error">
-          <p className="m-0 text-error">✕ Could not load span details: {settled.message}</p>
+        <div role="alert" className="mt-3 border-l-4 border-fault bg-fault-wash p-3 text-sm" data-state="error">
+          <p className="m-0 flex items-center gap-1.5 text-fault"><Icon name="error" size={16} />Could not load span details: {settled.message}</p>
           <button type="button" className="btn mt-2" onClick={() => { setLoaded(null); setRetry((n) => n + 1); }}>Retry</button>
         </div>
       )}
@@ -138,7 +139,7 @@ export function SpanInspector({ traceBase, traceId, selected, liteSpan, fullSpan
 
 function Section({ title, children, open }: { title: string; children: React.ReactNode; open?: boolean }) {
   return (
-    <details className="mt-3 border-t border-line pt-2" open={open}>
+    <details className="mt-3 border-t border-rule pt-2" open={open}>
       <summary className="cursor-pointer text-sm font-semibold">{title}</summary>
       <div className="mt-2">{children}</div>
     </details>
