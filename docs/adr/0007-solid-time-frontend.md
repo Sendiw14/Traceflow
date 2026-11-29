@@ -1,6 +1,6 @@
 # ADR-0007: Solid Time frontend redesign (change record)
 
-- **Status:** Proposed — awaiting owner approval at gate R0 · **Date:** 2026-11-29
+- **Status:** Accepted — owner approved at gate R0 on 2026-11-29 ("Approve, start R1a") · **Date:** 2026-11-29
 - **Baseline:** `main` at `d5b3b7cd5cb09cf9a574b3b808c6ca929367f793`
 - **Source:** [`docs/specs/TRACEFLOW_REDESIGN_MASTER_PROMPT.md`](../specs/TRACEFLOW_REDESIGN_MASTER_PROMPT.md) (the "redesign spec"), section 4
 - **Precedence once approved:** the redesign spec governs frontend visual design, interaction, motion, information architecture and frontend technology. V2 (`TRACEFLOW_FINAL_MASTER_PROMPT_V2.md`) still governs everything else. The V2 text is **not** edited; this record supersedes the clauses listed below.
@@ -64,5 +64,5 @@ No new runtime dependency is approved by this record. **OGL 1.0.11 may be triall
 
 | Item | Status |
 |---|---|
-| Change record (this ADR), including the OGL trial in R2 | **Pending owner** |
-| Motion target change (60 fps at 6x CPU → long-task limits at 4x, 55 fps floor for 3D) | **Pending owner** |
+| Change record (this ADR), including the OGL trial in R2 | **Approved by owner, 2026-11-29** |
+| Motion target change (60 fps at 6x CPU → long-task limits at 4x, 55 fps floor for 3D) | **Approved by owner, 2026-11-29** |
