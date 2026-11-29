@@ -1,0 +1,17 @@
+@import "../../src/styles/tokens.css";
+@font-face { font-family: "Archivo Proto"; src: url("../../src/assets/fonts/archivo-latin-wdth-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+:root { --tf-font-archivo: "Archivo Proto"; --tf-font-atkinson-mono: ui-monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--tf-font-sans); color: var(--tf-ink); background: var(--tf-paper); font-variant-numeric: tabular-nums; }
+main { padding: 24px 16px 64px; max-width: 1440px; margin: 0 auto; }
+h1 { font-size: 1.5rem; font-stretch: 108%; margin: 0 0 4px; }
+.lede { color: var(--tf-ink-2); margin: 0 0 24px; max-width: 72ch; }
+section { border-top: 1px solid var(--tf-rule); padding: 24px 0; }
+h2 { font-size: 1.125rem; margin: 0 0 4px; }
+.note { color: var(--tf-ink-3); font-size: 0.875rem; margin: 0 0 12px; max-width: 72ch; }
+.stage { background: var(--tf-paper); padding: 24px 56px 40px 96px; }
+.studio .stage { background: linear-gradient(var(--tf-paper), var(--tf-paper)); }
+.controls { display: grid; gap: 8px; grid-template-columns: max-content 1fr max-content; align-items: center; max-width: 640px; margin-top: 12px; font-size: 0.875rem; }
+.controls input[type=range] { width: 100%; accent-color: var(--tf-ink); }
+.readout { font-size: 0.875rem; margin: 8px 0 0; min-height: 1.4em; }
+@media (max-width: 767px) { .stage { padding: 16px 8px 32px 72px; } }
