@@ -186,7 +186,7 @@ export function TraceView({ traceBase, traceId, spans, resources, scopes, detail
                           <span aria-hidden="true" className="w-4 shrink-0 text-ink-3">{r.hasChildren ? (r.expanded ? "▾" : "▸") : ""}</span>
                           {err && <><span aria-hidden="true" className="text-error">✕</span><span className="sr-only">error</span></>}
                           <span className="truncate text-sm">{s ? s.name : <em>Parent span not received ({n.children.length})</em>}</span>
-                          {s && <span className="shrink-0 text-xs text-ink-3">{s.service_name}</span>}
+                          {s && <span className="min-w-0 text-xs text-ink-3 [overflow-wrap:anywhere]">{s.service_name}</span>}
                         </span>
                         {view === "waterfall" ? (
                           <>

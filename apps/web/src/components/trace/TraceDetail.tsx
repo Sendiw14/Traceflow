@@ -69,7 +69,7 @@ export async function TraceDetail({ traceId, spanParam, traceBase, listHref, lis
         <div><dt className="text-ink-3">Duration ({sum.duration.basis === "root_span" ? "root span" : "estimate"})</dt><dd className="m-0" data-testid="trace.duration">{traceDuration(sum)}</dd></div>
         <div><dt className="text-ink-3">Status</dt><dd className="m-0">{sum.error_span_count > 0 ? <Badge tone="error">Error · {sum.error_span_count} span{sum.error_span_count === 1 ? "" : "s"}</Badge> : <Badge tone="neutral">No error spans</Badge>}</dd></div>
         <div><dt className="text-ink-3">Spans</dt><dd className="m-0">{formatCount(sum.span_count)}</dd></div>
-        <div><dt className="text-ink-3">Services</dt><dd className="m-0">{sum.service_names.join(", ")}{sum.service_count > sum.service_names.length ? ` +${sum.service_count - sum.service_names.length}` : ""}</dd></div>
+        <div className="min-w-0"><dt className="text-ink-3">Services</dt><dd className="m-0 [overflow-wrap:anywhere]">{sum.service_names.join(", ")}{sum.service_count > sum.service_names.length ? ` +${sum.service_count - sum.service_names.length}` : ""}</dd></div>
       </dl>
 
       <div data-testid="trace.notices" className="mb-3">
