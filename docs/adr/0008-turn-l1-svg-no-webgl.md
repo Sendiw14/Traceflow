@@ -1,0 +1,7 @@
+# ADR-0008: The Turn ships as L1 SVG, treatment A; no WebGL layer
+
+- **Status:** Accepted — owner decision at gate R2, 2026-11-29 ("A, no WebGL") · **Date:** 2026-11-29
+- **Context:** Redesign spec §8.5–8.7 allow an optional WebGL2 layer (L2, OGL 1.0.11) only if the chosen treatment needs light and shadow SVG cannot deliver, and only after gate G-3D; the decision is recorded in an ADR either way. ADR-0007 approved an OGL *trial*. Evidence: `docs/testing/redesign-r2-turn.md`, screenshots in `docs/testing/screenshots/r2-turn/`.
+- **Decision:** Treatment **A (studio model)** is the Turn: matte solids in service colours, hairline ink edges, a contact shadow, a translucent tape cross-section, the ink root dimension line. It ships as **L0 server SVG + L1 client SVG** from `src/features/solid-time/geometry.ts`. **No L2:** no OGL dependency, no `features/solid-time/webgl/`, no G-3D run.
+- **Why:** the R2 renders show SVG already delivers the solids, shading, contact shadow and cross-section treatment A needs; WebGL would add only softer light, at the cost of a new runtime dependency (last npm release January 2025), a lazy chunk, GPU edge cases (context loss) and the G-3D checks. Spec §8.7: "L1 in the chosen treatment is then the product, and that is a success."
+- **Consequences:** treatments B and C stay only in the R2 prototype until the hero is built (R7), then their code is removed (spec §22). Performance budgets for the hero are the L1 ones (§16); the lazy-scene budget no longer applies. Revisiting L2 needs a new ADR and the full G-3D gate.
