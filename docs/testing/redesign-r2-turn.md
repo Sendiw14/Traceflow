@@ -38,6 +38,5 @@ Spec note for the owner: treatment B as specified has "a hatched ground", but la
 ## Not tested
 Drag frame rate and long tasks at 4x CPU (to measure when the hero is built at R7; geometry for 9 spans is trivial); reduced-motion buttons and MO-01/MO-02 (R7); Firefox/WebKit; real phones.
 
-## Decisions needed (gate R2)
-1. Pick the treatment: A, B or C (or iterate further).
-2. L2: no-go (recommended) or spike OGL against G-3D.
+## Decisions (gate R2)
+- 2026-11-29, owner: **treatment A, no WebGL** ("A, no WebGL"). Recorded in [ADR-0008](../adr/0008-turn-l1-svg-no-webgl.md).
