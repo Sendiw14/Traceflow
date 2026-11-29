@@ -1,6 +1,8 @@
 # TRACEFLOW — Motion Specification (M1-D3)
 
 **Status:** DRAFT 0.1.0 (2026-11-22) · **Owner:** Sonnet · **Spec:** §9.3
+
+> **Superseded in part by ADR-0007 (2026-11-29):** the library decision, motion map M-01..M-14, duration/easing tokens and frame-rate targets below are replaced by redesign spec §7 and §16 (tokens now in `apps/web/src/styles/tokens.css`: `dur-quick` 150, `dur-hover` 180, `dur-move` 240, `dur-panel` 260, `dur-turn` 450, `dur-intro` ≤ 900; `ease-out`, `ease-both`). Kept: the journey never autoplays, new trace rows wait for the user, animation never moves focus. The MO-01..MO-19 catalogue with evidence is added here as each row ships (R2 onward); no animation ships without a row.
 **Library decision:** CSS transitions/animations for everything possible; **one** JS library (Motion, "motion" package) only for the hero sequence and journey if CSS cannot sequence it. No second animation library; no WebGL/3D (not justified). Any dependency needs an ADR/version pin at M2 (no install now). All values are targets; **measurements NOT TESTED**.
 
 ## 1. Global rules

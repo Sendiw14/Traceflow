@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon, type IconName } from "@/components/icons/Icon";
 import type { ReactNode } from "react";
 import type { ApiProblem } from "@/lib/server/data";
 import { problemCopy } from "@/lib/problem-copy";
@@ -29,13 +30,13 @@ const NOTICE_STYLE: Record<NoticeKind, string> = {
   warn: "border-[var(--tf-warning-fill)] bg-[var(--tf-warning-tint)] text-[var(--tf-warning-text)]",
   error: "border-error bg-[var(--tf-error-tint)] text-error",
 };
-const ICON: Record<NoticeKind, string> = { info: "ℹ", warn: "⚠", error: "✕" };
+const ICON: Record<NoticeKind, IconName> = { info: "info", warn: "warning", error: "error" };
 
 /** Partial-state notice: icon + text, never colour alone. */
 export function Notice({ kind = "info", children, testId }: { kind?: NoticeKind; children: ReactNode; testId?: string }) {
   return (
     <p role="status" className={`my-2 rounded-md border px-3 py-2 text-sm ${NOTICE_STYLE[kind]}`} data-testid={testId} data-state="partial">
-      <span aria-hidden="true" className="mr-2">{ICON[kind]}</span>
+      <Icon name={ICON[kind]} size={16} className="mr-2 inline-block align-[-3px]" />
       {children}
     </p>
   );
@@ -54,7 +55,7 @@ export function ProblemState({ problem, resetHref, compact }: { problem: ApiProb
   const copy = problemCopy(problem.code);
   return (
     <div role="alert" className={`rounded-md border border-error bg-[var(--tf-error-tint)] ${compact ? "p-3" : "p-6"}`} data-state="error" data-testid="state.error" data-code={problem.code}>
-      <p className="font-semibold text-error"><span aria-hidden="true">✕ </span>{copy.heading}</p>
+      <p className="font-semibold text-error"><Icon name="error" size={16} className="mr-1.5 inline-block align-[-3px]" />{copy.heading}</p>
       <p className="mt-1 text-sm text-ink-2">{copy.body}</p>
       {problem.detail && <p className="mt-1 text-sm text-ink-2">{problem.detail}</p>}
       {problem.errors?.map((e) => (
@@ -75,10 +76,10 @@ export function Badge({ tone, children, testId }: { tone: "ok" | "error" | "warn
     warn: "bg-[var(--tf-warning-tint)] text-[var(--tf-warning-text)]",
     neutral: "bg-sunken text-ink-2",
   }[tone];
-  const icon = { ok: "✓", error: "✕", warn: "⚠", neutral: "•" }[tone];
+  const icon = ({ ok: "check", error: "error", warn: "warning", neutral: null } as const)[tone];
   return (
     <span className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-medium ${style}`} data-testid={testId}>
-      <span aria-hidden="true">{icon}</span>{children}
+      {icon && <Icon name={icon} size={16} />}{children}
     </span>
   );
 }

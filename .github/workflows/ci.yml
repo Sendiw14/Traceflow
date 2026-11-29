@@ -91,6 +91,8 @@ jobs:
         run: |
           pnpm -C apps/web gen:api
           git diff --exit-code apps/web/src/lib/api/generated
+      - name: Colour tokens — contrast and colour-vision distance (redesign spec §6.1)
+        run: python3 docs/design/tools/contrast.py --check
       - run: pnpm -C apps/web lint
       - run: pnpm -C apps/web typecheck
       - name: Unit + auth integration tests (auth suite required, never skipped)
