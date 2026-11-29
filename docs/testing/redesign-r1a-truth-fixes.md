@@ -47,4 +47,4 @@ Unchanged on purpose: "Real GitHub sign-in has not been tested", "Sign-in is imp
 ## Gate R1a needs
 
 1. CI green on the pull request.
-2. **Owner approves the public status wording** above.
+2. **Owner approves the public status wording** above. — **Approved by owner, 2026-11-29** ("Approve wording").
