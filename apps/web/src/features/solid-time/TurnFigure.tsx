@@ -1,6 +1,6 @@
 import { serviceColorVar } from "@/lib/service-color";
 import { formatDuration } from "@/lib/time/nanos";
-import type { Box, Face, Layout, Projection, Vec2 } from "./geometry";
+import type { Box, Face, Projection, Vec2 } from "./geometry";
 
 /**
  * The Turn as SVG (L0/L1, redesign spec §8.5). Three candidate treatments for gate R2 (spec §8.6):
@@ -30,8 +30,8 @@ function widen(f: Face): Vec2[] {
   return [a, { u: a.u + MIN_W, v: a.v }, { u: d.u + MIN_W, v: d.v }, d];
 }
 
-export function TurnFigure({ L, p, treatment, width, height, timeMs, labels = true, title }: {
-  L: Layout; p: Projection; treatment: Treatment; width: number; height: number; timeMs?: number; labels?: boolean; title: string;
+export function TurnFigure({ p, treatment, width, height, timeMs, labels = true, title }: {
+  p: Projection; treatment: Treatment; width: number; height: number; timeMs?: number; labels?: boolean; title: string;
 }) {
   const byId = new Map(p.boxes.map((b) => [b.id, b]));
   const connectors = p.boxes.flatMap((b) => {
