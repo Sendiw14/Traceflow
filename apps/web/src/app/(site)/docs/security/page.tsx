@@ -46,7 +46,7 @@ export default function Security() {
         <li>All <code>/app</code> responses are <code>Cache-Control: private, no-store</code> and rendered per request.</li>
         <li>Trace and service names, attributes and error messages are rendered as plain text by React; there is no raw HTML injection path.</li>
         <li>Fonts, scripts and images come from the same origin; the site loads no third-party resources.</li>
-        <li>No Content Security Policy header is sent yet.</li>
+        <li>Every page is sent with a Content Security Policy: scripts run only if they carry a fresh per-request nonce, plugins and framing are blocked, and the page may only connect to its own origin.</li>
       </ul>
       <H2 id="limits">Limitations</H2>
       <ul>
