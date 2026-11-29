@@ -5,12 +5,15 @@ import { Badge, Notice, PageHeader, Panel, ProblemState } from "@/components/ui"
 import { formatBytes, formatCount, formatDateTime } from "@/lib/format";
 import { recentWindow } from "@/lib/time/window";
 import { getIngestionStatus, getSettings } from "@/lib/server/data";
+import { currentAuthMode } from "@/lib/auth/server";
+import { operatorStatus } from "@/lib/operator-status";
+import { safeOperator } from "@/lib/server/guard";
 
 export const metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const win = recentWindow(3600);
-  const [r, ing] = await Promise.all([getSettings(), getIngestionStatus(win.from, win.to)]);
+  const [r, ing, operator] = await Promise.all([getSettings(), getIngestionStatus(win.from, win.to), safeOperator()]);
   if (!r.ok) {
     return <div data-testid="settings"><PageHeader title="Settings" />{r.error.code === "not_found" || r.error.code === "forbidden"
       ? <Notice kind="warn" testId="settings.unavailable">Settings are not available in this deployment.</Notice> : <ProblemState problem={r.error} />}</div>;
@@ -37,7 +40,7 @@ export default async function SettingsPage() {
         <Panel title="Deployment" id="dep" testId="settings.auth-status">
           <dl className="grid grid-cols-[160px_1fr] gap-x-3 gap-y-1 text-sm">
             <dt className="text-ink-3">Profile</dt><dd className="m-0" data-testid="settings.profile">{s.profile}</dd>
-            <dt className="text-ink-3">Operator</dt><dd className="m-0">Sign-in is not implemented yet; this local build does not identify operators. Changes are audited with a placeholder actor.</dd>
+            <dt className="text-ink-3">Operator</dt><dd className="m-0" data-testid="settings.operator">{operatorStatus(currentAuthMode().kind, operator)}</dd>
             <dt className="text-ink-3">Times</dt><dd className="m-0">All times are shown in UTC.</dd>
           </dl>
         </Panel>

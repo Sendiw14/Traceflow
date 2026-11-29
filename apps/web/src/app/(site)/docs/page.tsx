@@ -27,16 +27,19 @@ export default function DocsHome() {
           <tr><th scope="row">Web app: overview, traces, trace detail, services, map, analytics, onboarding, settings</th><td>Built for the <code>local-dev</code> profile</td></tr>
           <tr><th scope="row">Synthetic read-only demo routes</th><td>Built; served when the profile allows them</td></tr>
           <tr><th scope="row">Operator sign-in (GitHub OAuth) for <code>operator-prod</code></th><td>Built; tested against a mocked GitHub only, not real GitHub</td></tr>
-          <tr><th scope="row">Hosted deployments (<code>operator-prod</code>, <code>public-demo</code>): TLS, production Compose file, backups</th><td>Not built</td></tr>
+          <tr><th scope="row">Single-server operator deployment (<code>operator-prod</code>): production Compose file, Caddy TLS, backup and restore scripts</th><td>Configuration written and validated; not deployed anywhere. A restore drill passed on small synthetic data; encrypted backups not tested</td></tr>
+          <tr><th scope="row">Public demo deployment (<code>public-demo</code>)</th><td>Profile built; not deployed anywhere</td></tr>
+          <tr><th scope="row">Vulnerability scanning</th><td>CI fails on fixable high or critical findings in TRACEFLOW&apos;s own images and lockfiles; findings in third-party images (PostgreSQL, Collector) are open</td></tr>
+          <tr><th scope="row">Independent security review</th><td>Not done</td></tr>
         </tbody>
       </table></div>
-      <Callout kind="warn" title="Not ready for real operator data">The local profile has no sign-in and no hosted deployment exists. Run TRACEFLOW only on a machine you control, bound to loopback as the Compose file does.</Callout>
+      <Callout kind="warn" title="Not ready for real operator data">The local profile has no sign-in. The operator deployment has not been deployed, its sign-in has not been tested with real GitHub, and no independent security review has been done. Run TRACEFLOW only on a machine you control, bound to loopback as the Compose file does.</Callout>
       <H2 id="pages">In these docs</H2>
       <ul>
         <li><Link href="/docs/getting-started">Getting started</Link>: prerequisites, install, sample traces, troubleshooting.</li>
         <li><Link href="/docs/instrumentation">Instrumentation</Link>: what TRACEFLOW accepts and how the demo services send traces.</li>
         <li><Link href="/docs/architecture">Architecture</Link>: data flow, trust boundaries, retention, sampling.</li>
-        <li><Link href="/docs/deployment">Deployment</Link>: the local stack and what is not built yet.</li>
+        <li><Link href="/docs/deployment">Deployment</Link>: the local stack and the single-server operator configuration (validated, not deployed).</li>
         <li><Link href="/docs/security">Security</Link>: boundaries, defaults and limitations.</li>
       </ul>
     </DocArticle>
