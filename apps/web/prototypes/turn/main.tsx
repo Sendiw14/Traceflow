@@ -22,7 +22,7 @@ function Candidate({ treatment }: { treatment: Treatment }) {
   return (
     <section className={treatment} data-treatment={treatment}>
       <h2>{NAMES[treatment]}</h2>
-      <div className="stage"><TurnFigure L={L} p={p} treatment={treatment} width={view.width} height={view.height + 40} timeMs={ms} title={`${NAMES[treatment]}: 9 spans across gateway, orders and inventory, ${pose.toLowerCase()} pose`} /></div>
+      <div className="stage"><TurnFigure p={p} treatment={treatment} width={view.width} height={view.height + 40} timeMs={ms} title={`${NAMES[treatment]}: 9 spans across gateway, orders and inventory, ${pose.toLowerCase()} pose`} /></div>
       <div className="controls">
         <label htmlFor={`v-${treatment}`}>View: object to waterfall</label>
         <input id={`v-${treatment}`} type="range" min="0" max="1" step="0.01" value={t} aria-valuetext={pose} onChange={(e) => setT(Number(e.target.value))} />
