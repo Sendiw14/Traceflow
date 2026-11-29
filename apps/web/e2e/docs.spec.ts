@@ -44,20 +44,30 @@ test("copy buttons copy the code and announce it", async ({ page, context }) => 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("make up");
 });
 
-test("docs content: commands exist in the Makefile, deployment says hosted profiles are not built, security states M6 and ingest default", async ({ page }) => {
+test("docs content: commands exist in the Makefile, deployment and security status match release evidence, ingest default", async ({ page }) => {
   await page.goto("/docs/getting-started");
   const text = await page.getByTestId("docs.article").innerText();
   for (const c of ["make env", "make up", "make down", "docker compose run --rm load"]) expect(text).toContain(c);
   await page.goto("/docs/deployment");
   const dep = await page.getByTestId("docs.article").innerText();
-  expect(dep).toContain("Not built yet");
-  expect(dep).toMatch(/not built\. There is no TLS reverse proxy/);
+  // D-01 (contract change CC-01): status follows docs/testing/release-evidence.md and docs/runbooks/.
+  expect(dep).toContain("compose.production.yaml");
+  expect(dep).toContain("It has not been deployed to any host.");
+  expect(dep).toContain("Sign-in has not been run against a real GitHub OAuth app");
+  expect(dep).toContain("encrypted backups and production-size restore times are not tested");
+  expect(dep).not.toMatch(/Not built yet|no TLS reverse proxy|no backup or restore procedure/i);
   expect(dep).toContain("TRACEFLOW_AUTH_SECRET");
   expect(dep).not.toContain("TRACEFLOW_DATABASE_URL=");
-  expect(dep).not.toMatch(/compose\.production\.yaml/);
   await page.goto("/docs/security");
   const sec = await page.getByTestId("docs.article").innerText();
   expect(sec).toContain("Real GitHub sign-in has not been tested");
   expect(sec).toContain("Sign-in is implemented for the operator-prod profile");
   expect(sec).toContain("Remote OTLP ingestion is off by default");
+  expect(sec).toContain("No independent security review has been done");
+  expect(sec).toContain("fails on fixable high or critical vulnerabilities");
+  expect(sec).not.toMatch(/No dependency or image vulnerability scan has been run|No hosted deployment, TLS or backup procedure exists/);
+  await page.goto("/docs");
+  const home = await page.getByTestId("docs.article").innerText();
+  expect(home).toContain("Configuration written and validated; not deployed anywhere");
+  expect(home).not.toMatch(/\bNot built\b/);
 });

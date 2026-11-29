@@ -10,7 +10,7 @@ export default function Security() {
     <DocArticle path="/docs/security" title="Security" lead="What TRACEFLOW protects today, what it does not yet, and the defaults to rely on." toc={TOC}>
       <H2 id="status">Status</H2>
       <Callout kind="warn" title="V1 is in development">
-        The threat model in the repository is a draft that still needs independent review and owner sign-off. No compliance certification is claimed.
+        The threat model in the repository is a draft. No independent security review has been done yet, and no compliance certification is claimed.
       </Callout>
       <H2 id="boundary">Boundaries</H2>
       <ul>
@@ -31,7 +31,7 @@ export default function Security() {
         <li>With missing or invalid sign-in configuration, <code>operator-prod</code> serves no sign-in and <code>/app</code> stays closed.</li>
       </ul>
       <Callout kind="warn" title="Real GitHub sign-in has not been tested">
-        The flow has been exercised against a mocked GitHub and in automated tests with an unreachable auth database. It has not been run against a real GitHub OAuth app yet, and no <code>operator-prod</code> deployment exists. The <code>local-dev</code> profile has no sign-in: it acts as a fixed local operator and only for loopback hosts, which is why the Compose file publishes the web app on <code>127.0.0.1</code> only. <Link href="/docs/deployment#notbuilt">Hosted deployment is not built.</Link>
+        The flow has been exercised against a mocked GitHub and in automated tests with an unreachable auth database. It has not been run against a real GitHub OAuth app yet, and no <code>operator-prod</code> deployment exists. The <code>local-dev</code> profile has no sign-in: it acts as a fixed local operator and only for loopback hosts, which is why the Compose file publishes the web app on <code>127.0.0.1</code> only. The operator deployment configuration is validated but not deployed: <Link href="/docs/deployment#operator">see Deployment</Link>.
       </Callout>
       <H2 id="data">Data minimisation</H2>
       <ul>
@@ -46,13 +46,15 @@ export default function Security() {
         <li>All <code>/app</code> responses are <code>Cache-Control: private, no-store</code> and rendered per request.</li>
         <li>Trace and service names, attributes and error messages are rendered as plain text by React; there is no raw HTML injection path.</li>
         <li>Fonts, scripts and images come from the same origin; the site loads no third-party resources.</li>
+        <li>No Content Security Policy header is sent yet.</li>
       </ul>
       <H2 id="limits">Limitations</H2>
       <ul>
         <li>Real GitHub sign-in is untested (above). No multi-user access control: V1 targets one operator.</li>
         <li>Delivery from SDK to database is not zero-loss (see <Link href="/docs/instrumentation#caveats">Instrumentation</Link>).</li>
-        <li>No dependency or image vulnerability scan has been run yet; a secret scan of the repository history has passed.</li>
-        <li>No hosted deployment, TLS or backup procedure exists yet.</li>
+        <li>CI scans the repository history for secrets and fails on fixable high or critical vulnerabilities in TRACEFLOW&apos;s own images and lockfiles. Findings in pinned third-party images are reported but open: the PostgreSQL 18.7 image ships a <code>gosu</code> binary built with an old Go standard library (25 high, 1 critical), and the Collector image has 1 high. They await an owner decision.</li>
+        <li>TLS (Caddy) and backup and restore procedures exist for the single-server configuration, but nothing has been deployed, and encrypted backups have not been tested.</li>
+        <li>No independent security review has been done.</li>
       </ul>
       <H2 id="contact">Reporting a problem</H2>
       <p>A private security contact has not been published yet. Until one is, please do not post exploit details publicly; open an issue on the GitHub repository asking for a private channel, without describing the vulnerability.</p>

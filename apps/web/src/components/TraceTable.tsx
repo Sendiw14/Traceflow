@@ -19,7 +19,7 @@ function completeness(t: T) {
   if (c.orphan_count > 0) items.push(`${c.orphan_count} parent span${c.orphan_count === 1 ? "" : "s"} not received`);
   if (c.root_count > 1) items.push(`${c.root_count} roots`);
   if (c.has_clock_skew) items.push("clock skew");
-  return items.length === 0 ? <Badge tone="ok">complete</Badge> : <Badge tone="warn">{items.join(" · ")}</Badge>;
+  return items.length === 0 ? <Badge tone="neutral">No gaps detected</Badge> : <Badge tone="warn">{items.join(" · ")}</Badge>;
 }
 
 export function TraceTable({ initial, nextCursor, query, caption, rangeQuery = "", traceBase = "/app/traces" }: {
@@ -76,7 +76,7 @@ export function TraceTable({ initial, nextCursor, query, caption, rangeQuery = "
     { id: "dur", header: "Duration", align: "num", sort: (t) => parseNanos(t.duration.value_nano, { signed: true }), cell: traceDuration },
     { id: "spans", header: "Spans", align: "num", sort: (t) => t.span_count, cell: (t) => formatCount(t.span_count) },
     { id: "err", header: "Errors", align: "num", sort: (t) => t.error_span_count, cell: (t) => (t.error_span_count > 0 ? <span className="font-medium text-error"><span aria-hidden="true">✕ </span>{t.error_span_count}</span> : "0") },
-    { id: "status", header: "Status", sort: (t) => t.error_span_count, cell: (t) => (t.error_span_count > 0 ? <Badge tone="error">Error</Badge> : <Badge tone="ok">OK</Badge>) },
+    { id: "status", header: "Status", sort: (t) => t.error_span_count, cell: (t) => (t.error_span_count > 0 ? <Badge tone="error">Error</Badge> : <Badge tone="neutral">No error spans</Badge>) },
     { id: "complete", header: "Completeness", cell: completeness },
   ];
 

@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { CodeBlock } from "@/components/site/CodeBlock";
 import { Callout, DocArticle, H2 } from "@/components/site/Doc";
+import { GITHUB } from "@/components/site/SiteChrome";
 
 export const metadata = { title: "Deployment" };
 
-const TOC = [{ id: "local", title: "Local stack" }, { id: "config", title: "Configuration" }, { id: "lifecycle", title: "Start, stop, update" }, { id: "data", title: "Data" }, { id: "notbuilt", title: "Not built yet" }];
+const TOC = [{ id: "local", title: "Local stack" }, { id: "config", title: "Configuration" }, { id: "lifecycle", title: "Start, stop, update" }, { id: "data", title: "Data" }, { id: "operator", title: "Single-server operator deployment" }];
 
 export default function Deployment() {
   return (
-    <DocArticle path="/docs/deployment" title="Deployment" lead="Today the supported way to run TRACEFLOW is the local Docker Compose stack." toc={TOC}>
+    <DocArticle path="/docs/deployment" title="Deployment" lead="The tested way to run TRACEFLOW is the local Docker Compose stack. A single-server operator configuration exists and has been validated, but it has not been deployed anywhere." toc={TOC}>
       <H2 id="local">Local stack</H2>
       <p><code>compose.yaml</code> defines these services: <code>postgres</code> (PostgreSQL 18.7), <code>trace-api</code>, <code>web</code>, <code>collector</code> (OpenTelemetry Collector contrib 0.165.0), the demo services <code>gateway</code>, <code>orders</code> and <code>inventory</code>, a <code>traffic</code> generator, and a one-shot <code>load</code> service. Setup steps are in <Link href="/docs/getting-started">Getting started</Link>.</p>
       <ul>
@@ -29,17 +30,23 @@ export default function Deployment() {
         </tbody>
       </table></div>
       <p><code>TRACEFLOW_DATABASE_URL</code> is no longer in <code>.env</code>: Compose builds trace-api&apos;s connection string from the <code>traceflow_app</code> password, and the web service never holds trace-database credentials. The web service also receives <code>TRACE_API_URL</code> (<code>http://trace-api:8080</code> in Compose). Never commit <code>.env</code>.</p>
-      <p>The <code>operator-prod</code> sign-in reads these additional variables, which are not in the local template: <code>TRACEFLOW_PUBLIC_URL</code> (the https origin), <code>TRACEFLOW_AUTH_SECRET</code> (at least 32 characters), <code>TRACEFLOW_AUTH_DATABASE_URL</code>, <code>GITHUB_CLIENT_ID</code>, <code>GITHUB_CLIENT_SECRET</code> and <code>TRACEFLOW_OPERATOR_GITHUB_IDS</code> (comma-separated numeric GitHub user IDs). With any of them missing or invalid, <code>operator-prod</code> serves no sign-in and <code>/app</code> stays closed. They are listed so you know what the web app expects; they are not a deployment guide.</p>
+      <p>The <code>operator-prod</code> sign-in reads these additional variables, which are not in the local template: <code>TRACEFLOW_PUBLIC_URL</code> (the https origin), <code>TRACEFLOW_AUTH_SECRET</code> (at least 32 characters), <code>TRACEFLOW_AUTH_DATABASE_URL</code>, <code>GITHUB_CLIENT_ID</code>, <code>GITHUB_CLIENT_SECRET</code> and <code>TRACEFLOW_OPERATOR_GITHUB_IDS</code> (comma-separated numeric GitHub user IDs). With any of them missing or invalid, <code>operator-prod</code> serves no sign-in and <code>/app</code> stays closed. The deployment runbook (below) explains how to set them.</p>
       <H2 id="lifecycle">Start, stop, update</H2>
       <CodeBlock label="Make targets" code={"make up      # docker compose up -d --build --wait\nmake ps      # service status\nmake logs    # recent logs\nmake down    # stop the stack"} copyId="docs.dep.copy-make" />
       <p>To pick up code changes, run <code>make up</code> again; it rebuilds the images.</p>
       <H2 id="data">Data</H2>
-      <p>PostgreSQL data lives in the <code>pgdata</code> Docker volume and survives <code>make down</code>. The local profile has no backups. Retention is described in <Link href="/docs/architecture#retention">Architecture</Link>.</p>
-      <H2 id="notbuilt">Not built yet</H2>
-      <Callout kind="warn" title="Hosted deployments do not exist yet">
-        The <code>operator-prod</code> and <code>public-demo</code> deployments are not built. There is no TLS reverse proxy (Caddy) configuration, no production Compose file, no backup or restore procedure and no update workflow for a hosted server. Sign-in code exists, but it has not been run against real GitHub and nothing here has been deployed. This page therefore gives no instructions for hosted deployments, and you should not improvise one: the local profile has no sign-in yet, so do not try to expose the local profile, which has no sign-in, to a network.
+      <p>PostgreSQL data lives in the <code>pgdata</code> Docker volume and survives <code>make down</code>. The local profile has no backups; the operator configuration below has backup and restore scripts. Retention is described in <Link href="/docs/architecture#retention">Architecture</Link>.</p>
+      <H2 id="operator">Single-server operator deployment</H2>
+      <p>The repository contains a configuration for one operator on one server:</p>
+      <ul>
+        <li><code>compose.production.yaml</code> runs the <code>operator-prod</code> profile behind Caddy (<code>infra/caddy/Caddyfile</code>). Caddy terminates TLS with automatic certificates and is the only service that publishes ports (80 and 443). <code>/demo</code> is not served in this profile and remote OTLP ingestion stays off.</li>
+        <li><code>scripts/backup.sh</code> and <code>scripts/restore.sh</code> take logical backups of both databases, encrypted with <code>age</code> to a public key, and restore them onto a clean server.</li>
+        <li>Updates change the pinned image references and rerun <code>migrate</code>; migrations are forward-only, so a rollback is the previous images plus a restore if a migration ran.</li>
+      </ul>
+      <p>The step-by-step procedures are the runbooks in the repository: <a href={`${GITHUB}/blob/main/docs/runbooks/deployment.md`}>deployment</a>, <a href={`${GITHUB}/blob/main/docs/runbooks/backup-restore.md`}>backup and restore</a> and <a href={`${GITHUB}/blob/main/docs/runbooks/release.md`}>release</a>.</p>
+      <Callout kind="warn" title="Validated, not deployed">
+        The configuration passes Compose and Caddy validation, and a restore drill succeeded on a small synthetic dataset without encryption. It has not been deployed to any host. Sign-in has not been run against a real GitHub OAuth app, encrypted backups and production-size restore times are not tested, and no independent security review has been done. Do not expose <code>/app</code> before sign-in works end to end with your own GitHub OAuth app, and never expose the local profile, which has no sign-in. No <code>public-demo</code> deployment exists either.
       </Callout>
-      <p>The design intent for those profiles is drafted in the repository (<code>docs/architecture/deployment-topology.md</code>) and is not a procedure you can follow today.</p>
     </DocArticle>
   );
 }

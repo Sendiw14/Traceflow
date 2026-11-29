@@ -7,43 +7,9 @@ import { formatCount, formatDateTime } from "@/lib/format";
 import { connectionState, failedRequests, rejectAdvice } from "@/lib/onboarding";
 import { recentWindow } from "@/lib/time/window";
 import { getIngestionStatus } from "@/lib/server/data";
+import { COLLECTOR_YAML } from "@/content/collector-config";
 
 export const metadata = { title: "Onboarding" };
-
-// Mirrors infra/otel/collector.yaml (pinned contrib 0.165.0); replace the host with where TRACEFLOW runs.
-const COLLECTOR_YAML = `receivers:
-  otlp:
-    protocols:
-      http:
-        endpoint: 0.0.0.0:4318
-
-processors:
-  memory_limiter:
-    check_interval: 1s
-    limit_percentage: 80
-    spike_limit_percentage: 20
-  attributes/redact:
-    actions:
-      - { pattern: "(?i).*(authorization|cookie|password|passwd|secret|token|api[_-]?key|session).*", action: delete }
-      - { key: http.request.body, action: delete }
-      - { key: http.response.body, action: delete }
-
-exporters:
-  otlp_http/traceflow:
-    traces_endpoint: http://trace-api:4318/v1/traces
-    encoding: proto
-    compression: gzip
-    sending_queue:
-      enabled: true
-      queue_size: 50000
-
-service:
-  pipelines:
-    traces:
-      receivers: [otlp]
-      processors: [memory_limiter, attributes/redact]
-      exporters: [otlp_http/traceflow]
-`;
 
 export default async function OnboardingPage() {
   const { from, to } = recentWindow(900);
@@ -83,7 +49,7 @@ export default async function OnboardingPage() {
       </Panel>
 
       <Panel title="Collector configuration" id="cfg" className="mb-4" testId="onboarding.collector-config">
-        <p className="mt-0 text-sm text-ink-2">Replace the <code className="mono">traces_endpoint</code> host with where trace-api runs. This sends binary Protobuf over OTLP/HTTP and removes common secret-bearing attributes before storage.</p>
+        <p className="mt-0 text-sm text-ink-2">This is the exact Collector configuration the local stack runs (<code className="mono">infra/otel/collector.yaml</code>). If your Collector runs outside the TRACEFLOW Compose network, change the host in <code className="mono">traces_endpoint</code> (<code className="mono">http://trace-api:4318/v1/traces</code>) to an address where trace-api&apos;s port 4318 is reachable from that Collector. It sends binary Protobuf over OTLP/HTTP and removes common secret-bearing attributes before storage.</p>
         <pre tabIndex={0} className="max-h-96 overflow-auto rounded-md bg-sunken p-3 text-[13px]" aria-label="Collector configuration YAML"><code className="mono">{COLLECTOR_YAML}</code></pre>
         <p className="mt-2"><CopyButton value={COLLECTOR_YAML} label="configuration" testId="onboarding.config.copy" /></p>
       </Panel>

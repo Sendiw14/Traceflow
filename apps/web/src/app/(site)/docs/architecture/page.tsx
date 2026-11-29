@@ -65,8 +65,8 @@ export default function Architecture() {
         <thead><tr><th scope="col">Profile</th><th scope="col">Purpose</th><th scope="col">Routes served by the web app</th><th scope="col">State</th></tr></thead>
         <tbody>
           <tr><th scope="row"><code>local-dev</code></th><td>Your machine</td><td>Everything: site, docs, <code>/app</code>, <code>/demo</code></td><td>Built</td></tr>
-          <tr><th scope="row"><code>operator-prod</code></th><td>A private single-operator deployment</td><td>Site, docs, <code>/login</code>, <code>/app</code> (after sign-in); <code>/demo</code> is 404</td><td>Gating and sign-in built (real GitHub untested); deployment not built</td></tr>
-          <tr><th scope="row"><code>public-demo</code></th><td>A separate read-only synthetic demo</td><td>Site, docs, <code>/demo</code>; <code>/app</code> is 404</td><td>Route gating built; deployment not built</td></tr>
+          <tr><th scope="row"><code>operator-prod</code></th><td>A private single-operator deployment</td><td>Site, docs, <code>/login</code>, <code>/app</code> (after sign-in); <code>/demo</code> is 404</td><td>Gating and sign-in built (real GitHub untested); deployment configuration validated, not deployed</td></tr>
+          <tr><th scope="row"><code>public-demo</code></th><td>A separate read-only synthetic demo</td><td>Site, docs, <code>/demo</code>; <code>/app</code> is 404</td><td>Route gating built; not deployed</td></tr>
         </tbody>
       </table></div>
       <Callout title="A missing or unknown profile serves neither">If <code>TRACEFLOW_PROFILE</code> is missing or not one of the three values, both <code>/app</code> and <code>/demo</code> return 404.</Callout>

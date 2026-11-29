@@ -7,7 +7,7 @@ import { GITHUB } from "@/components/site/SiteChrome";
 import { DEMO_TRACES } from "@/content/demo-traces";
 import { allows, currentProfile } from "@/lib/profile";
 
-export const metadata = { title: "TRACEFLOW — every request has a story" };
+export const metadata = { title: { absolute: "TRACEFLOW — every request has a story" } };
 
 const FEATURES = [
   ["Trace waterfall, tree and table", "Follow one request across services. Select a span to see its attributes, events, links, status and timing. Everything is reachable from the keyboard."],
@@ -19,12 +19,12 @@ const FEATURES = [
 ] as const;
 
 const FAQ = [
-  ["Is TRACEFLOW production-ready?", "No. V1 is in development. The ingest path, query API and local web app work. Operator sign-in exists but has only been tested against a mocked GitHub, and hosted deployments are not built yet."],
+  ["Is TRACEFLOW production-ready?", "No. V1 is in development. The ingest path, query API and local web app work. Operator sign-in exists but has only been tested against a mocked GitHub, and the single-server deployment configuration has been validated but not deployed anywhere."],
   ["What do I need to run it?", "Docker with Compose, make and openssl. The getting-started guide has the exact commands."],
   ["What telemetry does it accept?", "OpenTelemetry traces over OTLP/HTTP as binary Protobuf. JSON OTLP, metrics and logs are not supported."],
   ["Does it sample, estimate or guess?", "No. It shows the spans it received. If your SDK samples, dropped spans are not reconstructed, and every aggregate says which spans it covers."],
   ["Is the demo real data?", "No. It is synthetic traffic from three small demo services (gateway, orders, inventory). It is read-only and contains nothing private."],
-  ["Can I put it on the internet?", "Not today. Sign-in exists but has not been tested against real GitHub, no hosted deployment is built, and remote ingestion is off by default. Run it on a machine you control."],
+  ["Can I put it on the internet?", "Not yet. Sign-in has not been tested against real GitHub, the operator deployment has not been deployed or independently reviewed, and remote ingestion is off by default. Run it on a machine you control."],
   ["What licence is it under?", "Apache-2.0."],
 ] as const;
 
