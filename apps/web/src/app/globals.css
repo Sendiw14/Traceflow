@@ -90,7 +90,8 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 .docs-prose ul { list-style: disc; }
 .docs-prose ol { list-style: decimal; }
 .docs-prose li { margin: 4px 0; }
-.docs-prose code:not(.mono) { font-family: var(--tf-font-mono); font-size: 0.9em; background: var(--tf-sunken); padding: 1px 5px; border-radius: 4px; }
+.docs-prose code:not(.mono) { font-family: var(--tf-font-mono); font-size: 0.9em; background: var(--tf-sunken); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+/* Long identifiers (env var names, URLs) must wrap rather than widen the page at 320 px (AC-07). */
 .docs-prose table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 16px 0; }
 .docs-prose th, .docs-prose td { border-bottom: 1px solid var(--tf-border); padding: 8px; text-align: left; vertical-align: top; }
 .docs-prose .table-wrap { overflow-x: auto; }
