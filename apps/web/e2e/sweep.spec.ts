@@ -12,9 +12,9 @@ test.beforeAll(requireStack);
 test.setTimeout(600_000);
 
 const WIDTHS = [320, 360, 375, 768, 1024, 1440];
-// Known small SVG text, each tied to a defect and the milestone that rebuilds it: charts D-07 (R4), map graph D-10 (R5),
+// Known small SVG text, each tied to a defect and the milestone that rebuilds it: map graph D-10 (R5),
 // home drawings D-09 (R7). Remove an entry when its milestone lands; the list may only shrink.
-const KNOWN_SMALL_TEXT = /^chart\.|^map\.(node|edge|graph)|^home\.(waterfall|map|hero)/;
+const KNOWN_SMALL_TEXT = /^map\.(node|edge|graph)|^home\.(waterfall|map|hero)/; // charts (D-07) fixed at R4
 
 test("sweep: console, requests, overflow and text size on every route and width", async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;

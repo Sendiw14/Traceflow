@@ -8,12 +8,12 @@ export interface Bin { lower: string; upper: string | null; count: number }
 
 const label = (b: Bin) => (b.upper === null ? `≥ ${formatDuration(b.lower)}` : `${formatDuration(b.lower)} – ${formatDuration(b.upper)}`);
 
+/** Latency distribution (spec §13, D-07): bars and labels are HTML, labels at 12 px at any width. */
 export function Histogram({ bins, title, caption }: { bins: Bin[]; title: string; caption: string }) {
   const uid = useId();
   const [table, setTable] = useState(false);
   const [idx, setIdx] = useState<number | null>(null);
   const max = Math.max(1, ...bins.map((b) => b.count));
-  const W = 640, H = 180, L = 8, B = 20, bw = (W - L * 2) / Math.max(1, bins.length);
   const onKey = (e: React.KeyboardEvent) => {
     const cur = idx ?? -1;
     const next = e.key === "ArrowRight" ? Math.min(bins.length - 1, cur + 1) : e.key === "ArrowLeft" ? Math.max(0, cur < 0 ? 0 : cur - 1) : e.key === "Home" ? 0 : e.key === "End" ? bins.length - 1 : null;
@@ -34,15 +34,15 @@ export function Histogram({ bins, title, caption }: { bins: Bin[]; title: string
         </div>
       ) : (
         <div role="group" tabIndex={0} aria-label={`${title}. Histogram; use arrow keys to step through duration ranges.`} aria-describedby={`${uid}-r`} onKeyDown={onKey} data-testid="chart.histogram.plot">
-          <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" aria-hidden="true">
-            {bins.map((b, i) => {
-              const bh = (b.count / max) * (H - B - 8);
-              return <rect key={b.lower} x={L + i * bw + 1} y={H - B - bh} width={Math.max(1, bw - 2)} height={bh} fill={idx === i ? "var(--tf-signal-strong)" : "var(--tf-signal)"} />;
-            })}
-            <line x1={L} x2={W - L} y1={H - B} y2={H - B} stroke="var(--tf-control-border)" />
-            <text x={L} y={H - 5} fontSize="11" fill="var(--tf-ink-3)">{formatDuration(bins[0]?.lower ?? "0")}</text>
-            <text x={W - L} y={H - 5} fontSize="11" textAnchor="end" fill="var(--tf-ink-3)">{bins.length ? `≥ ${formatDuration(bins[bins.length - 1]!.lower)}` : ""}</text>
-          </svg>
+          <div className="relative h-[180px] pb-6" aria-hidden="true">
+            <div className="flex h-full items-end gap-[2px] border-b border-edge">
+              {bins.map((b, i) => (
+                <div key={b.lower} className={`min-w-0 flex-1 rounded-t-[2px] ${idx === i ? "bg-ink" : "bg-ink-2"}`} style={{ height: `${(b.count / max) * 100}%` }} />
+              ))}
+            </div>
+            <span className="absolute bottom-0 left-0 text-xs text-ink-3">{formatDuration(bins[0]?.lower ?? "0")}</span>
+            <span className="absolute bottom-0 right-0 text-xs text-ink-3">{bins.length ? `≥ ${formatDuration(bins[bins.length - 1]!.lower)}` : ""}</span>
+          </div>
         </div>
       )}
       <p id={`${uid}-r`} aria-live="polite" className="mt-2 min-h-5 text-sm text-ink-2" data-testid="chart.histogram.readout">

@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { type ChartPoint, linearScale, niceTicks, segments } from "@/lib/chart";
+import { endLabels } from "@/lib/chart-labels";
 import { formatCount } from "@/lib/format";
 import { formatDuration } from "@/lib/time/nanos";
 
@@ -18,15 +19,23 @@ function fmt(unit: Unit, v: number | null): string {
   }
 }
 const clock = (ms: number) => new Date(ms).toISOString().slice(11, 16);
-const W = 640, H = 220, L = 64, R = 12, T = 12, B = 28;
 
-export function TimeSeriesChart({ name, title, caption, series, unit, bucketSeconds }: {
+/**
+ * Time series (redesign spec §13, D-07): only the plot lines stretch (non-scaling strokes); every label is HTML at
+ * 12 px or more at any width, in a reserved height so nothing shifts. Series differ by dash and a direct end label.
+ * `cursor`/`onCursor` let aligned charts share one time cursor (overview small multiples).
+ */
+export function TimeSeriesChart({ name, title, caption, series, unit, bucketSeconds, cursor, onCursor }: {
   name: string; title: string; caption: string; series: ChartSeries[]; unit: Unit; bucketSeconds: number;
+  cursor?: number | null; onCursor?: (i: number | null) => void;
 }) {
   const uid = useId();
   const [table, setTable] = useState(false);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
-  const [idx, setIdx] = useState<number | null>(null);
+  const [ownIdx, setOwnIdx] = useState<number | null>(null);
+  const idx = cursor !== undefined ? cursor : ownIdx;
+  const setIdx = (i: number | null) => { setOwnIdx(i); onCursor?.(i); };
+  const [announce, setAnnounce] = useState("");
   const visible = series.filter((s) => !hidden.has(s.id));
   const base = series[0]?.points ?? [];
   const n = base.length;
@@ -35,8 +44,8 @@ export function TimeSeriesChart({ name, title, caption, series, unit, bucketSeco
   const vals = visible.flatMap((s) => s.points.map((p) => p.v).filter((v): v is number => v !== null));
   const max = Math.max(0, ...vals);
   const ticks = niceTicks(max);
-  const x = linearScale(t0, t1, L, W - R);
-  const y = linearScale(0, ticks[ticks.length - 1] ?? 1, H - B, T);
+  const x = linearScale(t0, t1, 0, 100); // percent of the plot box
+  const y = linearScale(0, ticks[ticks.length - 1] ?? 1, 100, 0);
   const last = base[n - 1];
   const hasData = vals.length > 0;
 
@@ -47,10 +56,22 @@ export function TimeSeriesChart({ name, title, caption, series, unit, bucketSeco
     if (next === null) return;
     e.preventDefault();
     setIdx(next);
+    setAnnounce(text(next)); // announced on key use only, never on pointer moves
   };
-  const readout = idx === null ? "Use left and right arrow keys to read each bucket." :
-    `${clock(times[idx]!)} UTC${base[idx]?.partial ? " (still filling)" : ""}: ` +
-    visible.map((s) => `${s.label} ${fmt(unit, s.points[idx]?.v ?? null)}`).join(" · ");
+  const text = (i: number) => `${clock(times[i]!)} UTC${base[i]?.partial ? " (still filling)" : ""}: ` + visible.map((s) => `${s.label} ${fmt(unit, s.points[i]?.v ?? null)}`).join(" · ");
+  const onPointer = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!n) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const t = t0 + ((e.clientX - r.left) / r.width) * (t1 - t0);
+    let best = 0;
+    for (let i = 1; i < n; i++) if (Math.abs(times[i]! - t) < Math.abs(times[best]! - t)) best = i;
+    setIdx(best);
+  };
+  const ends = endLabels(visible.map((s) => {
+    const lastV = [...s.points].reverse().find((p) => p.v !== null)?.v ?? null;
+    return { id: s.id, label: s.label, pct: lastV === null ? null : y(lastV) };
+  }));
+  const readout = idx === null ? "Use left and right arrow keys, or point, to read each bucket." : text(idx);
 
   return (
     <figure className="m-0" data-testid={`chart.${name}`}>
@@ -89,41 +110,42 @@ export function TimeSeriesChart({ name, title, caption, series, unit, bucketSeco
         <p className="rounded-md bg-sunken p-4 text-sm text-ink-2" data-state="empty-window">No data points in this window for the selected series.</p>
       ) : (
         <div role="group" tabIndex={0} aria-label={`${title}. Chart; use arrow keys to step through buckets.`} aria-describedby={`${uid}-readout`} onKeyDown={onKey}
-          className="rounded-md" data-testid={`chart.${name}.plot`}>
-          <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" aria-hidden="true">
-            <defs>
-              <pattern id={`${uid}-hatch`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <line x1="0" y1="0" x2="0" y2="6" stroke="var(--tf-control-border)" strokeWidth="2" />
-              </pattern>
-            </defs>
+          onPointerMove={onPointer} onPointerLeave={() => setIdx(null)} className="relative h-[220px] select-none rounded-[6px] pb-7 pl-16 pr-24 pt-2" data-testid={`chart.${name}.plot`}>
+          <div className="relative h-full">
             {ticks.map((tv) => (
-              <g key={tv}>
-                <line x1={L} x2={W - R} y1={y(tv)} y2={y(tv)} stroke="var(--tf-grid)" />
-                <text x={L - 6} y={y(tv) + 4} textAnchor="end" fontSize="11" fill="var(--tf-ink-3)">{fmt(unit, tv)}</text>
-              </g>
+              <div key={tv} className="absolute inset-x-0 border-t border-rule" style={{ top: `${y(tv)}%` }} aria-hidden="true">
+                <span className="absolute right-[calc(100%+6px)] -translate-y-1/2 whitespace-nowrap text-xs text-ink-3">{fmt(unit, tv)}</span>
+              </div>
             ))}
-            {[0, 1 / 3, 2 / 3, 1].map((f) => {
-              const tt = t0 + f * (t1 - t0);
-              return <text key={f} x={x(tt)} y={H - 8} textAnchor={f === 0 ? "start" : f === 1 ? "end" : "middle"} fontSize="11" fill="var(--tf-ink-3)">{clock(tt)}</text>;
-            })}
+            {[0, 1 / 3, 2 / 3, 1].map((f) => (
+              <span key={f} aria-hidden="true" className={`absolute top-[calc(100%+6px)] whitespace-nowrap text-xs text-ink-3 ${f > 0 && f < 1 ? "max-md:hidden" : ""}`}
+                style={{ left: `${f * 100}%`, transform: f === 0 ? undefined : f === 1 ? "translateX(-100%)" : "translateX(-50%)" }}>{clock(t0 + f * (t1 - t0))}</span>
+            ))}
             {last?.partial && (
-              <rect data-testid={`chart.${name}.partial`} x={x(last.t)} y={T} width={Math.max(2, x(last.t + bucketSeconds * 1000) - x(last.t))} height={H - B - T} fill={`url(#${uid}-hatch)`} opacity="0.5" />
+              <div data-testid={`chart.${name}.partial`} aria-hidden="true" className="absolute inset-y-0 opacity-60"
+                style={{ left: `${x(last.t)}%`, width: `max(2px, ${x(last.t + bucketSeconds * 1000) - x(last.t)}%)`, backgroundImage: "repeating-linear-gradient(45deg, var(--tf-edge) 0 1.5px, transparent 1.5px 6px)" }} />
             )}
-            {visible.map((s) => (
-              <g key={s.id} stroke={s.color} fill="none" strokeWidth="2" strokeDasharray={s.dash}>
-                {segments(s.points).map((seg) =>
-                  seg.length === 1
-                    ? <circle key={seg[0]!.t} cx={x(seg[0]!.t)} cy={y(seg[0]!.v!)} r="3" fill={s.color} stroke="none" />
-                    : <polyline key={seg[0]!.t} points={seg.map((p) => `${x(p.t)},${y(p.v!)}`).join(" ")} />)}
-              </g>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+              {visible.map((s) => (
+                <g key={s.id} stroke={s.color} fill="none" strokeWidth="2" strokeDasharray={s.dash} vectorEffect="non-scaling-stroke">
+                  {segments(s.points).map((seg) =>
+                    seg.length === 1
+                      ? <line key={seg[0]!.t} x1={x(seg[0]!.t)} x2={x(seg[0]!.t)} y1={y(seg[0]!.v!)} y2={y(seg[0]!.v!)} strokeWidth="6" strokeLinecap="round" strokeDasharray="none" vectorEffect="non-scaling-stroke" />
+                      : <polyline key={seg[0]!.t} vectorEffect="non-scaling-stroke" points={seg.map((p) => `${x(p.t)},${y(p.v!)}`).join(" ")} />)}
+                </g>
+              ))}
+            </svg>
+            {ends.map((l) => (
+              <span key={l.id} aria-hidden="true" className="absolute left-[calc(100%+8px)] -translate-y-1/2 whitespace-nowrap text-xs font-medium text-ink" style={{ top: `${l.pct}%` }}>{l.label}</span>
             ))}
             {idx !== null && times[idx] !== undefined && (
-              <line x1={x(times[idx]!)} x2={x(times[idx]!)} y1={T} y2={H - B} stroke="var(--tf-ink)" strokeWidth="1" strokeDasharray="2 2" />
+              <div aria-hidden="true" className="absolute inset-y-0 w-px bg-ink" style={{ left: `${x(times[idx]!)}%` }} />
             )}
-          </svg>
+          </div>
         </div>
       )}
-      <p id={`${uid}-readout`} aria-live="polite" className="mt-2 min-h-5 text-sm text-ink-2" data-testid={`chart.${name}.readout`}>{table ? "" : readout}</p>
+      <p id={`${uid}-readout`} className="mt-2 min-h-5 text-sm text-ink-2" data-testid={`chart.${name}.readout`}>{table ? "" : readout}</p>
+      <p aria-live="polite" className="sr-only">{table ? "" : announce}</p>
     </figure>
   );
 }
