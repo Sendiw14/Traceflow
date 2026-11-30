@@ -28,4 +28,4 @@
 - Neighbourhood drawing (service page) keep/cut still with the owner.
 
 ## Gate R5
-J-01, J-04 and J-06 pass. **Owner approval requested.**
+J-01, J-04 and J-06 pass. **Owner approved R5 on 2026-12-01 ("Approve, merge").** Neighbourhood drawing keep-or-cut still open.
