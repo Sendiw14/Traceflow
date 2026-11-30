@@ -25,10 +25,13 @@ const clock = (ms: number) => new Date(ms).toISOString().slice(11, 16);
  * 12 px or more at any width, in a reserved height so nothing shifts. Series differ by dash and a direct end label.
  * `cursor`/`onCursor` let aligned charts share one time cursor (overview small multiples).
  */
-export function TimeSeriesChart({ name, title, caption, series, unit, bucketSeconds, cursor, onCursor }: {
+export function TimeSeriesChart({ name, title, caption, series, unit, bucketSeconds, cursor, onCursor, scaleControl }: {
   name: string; title: string; caption: string; series: ChartSeries[]; unit: Unit; bucketSeconds: number;
   cursor?: number | null; onCursor?: (i: number | null) => void;
+  /** Offer a Linear / Log choice (spec §12.13); local state, default linear. */
+  scaleControl?: boolean;
 }) {
+  const [log, setLog] = useState(false);
   const uid = useId();
   const [table, setTable] = useState(false);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -43,9 +46,15 @@ export function TimeSeriesChart({ name, title, caption, series, unit, bucketSeco
   const t0 = times[0] ?? 0, t1 = (times[n - 1] ?? 0) + bucketSeconds * 1000;
   const vals = visible.flatMap((s) => s.points.map((p) => p.v).filter((v): v is number => v !== null));
   const max = Math.max(0, ...vals);
-  const ticks = niceTicks(max);
+  const positive = vals.filter((v) => v > 0);
+  const useLog = log && positive.length > 0;
+  const lo = useLog ? Math.pow(10, Math.floor(Math.log10(Math.min(...positive)))) : 0;
+  const hi = useLog ? Math.pow(10, Math.ceil(Math.log10(Math.max(...positive)))) : 0;
+  const ticks = useLog ? Array.from({ length: Math.round(Math.log10(hi / lo)) + 1 }, (_, i) => lo * Math.pow(10, i)) : niceTicks(max);
   const x = linearScale(t0, t1, 0, 100); // percent of the plot box
-  const y = linearScale(0, ticks[ticks.length - 1] ?? 1, 100, 0);
+  const yLin = linearScale(0, ticks[ticks.length - 1] ?? 1, 100, 0);
+  const yLog = linearScale(Math.log10(lo || 1), Math.log10(hi || 10), 100, 0);
+  const y = (v: number) => (useLog ? yLog(Math.log10(Math.max(v, lo))) : yLin(v)); // log: zero values sit on the floor line
   const last = base[n - 1];
   const hasData = vals.length > 0;
 
@@ -87,7 +96,14 @@ export function TimeSeriesChart({ name, title, caption, series, unit, bucketSeco
             {s.label}
           </button>
         ))}
-        <button type="button" className="btn ml-auto" aria-pressed={table} onClick={() => setTable((t) => !t)} data-testid={`chart.${name}.toggle`}>
+        {scaleControl && (
+          <fieldset className="m-0 ml-auto flex items-center gap-3 border-0 p-0 text-sm">
+            <legend className="sr-only">Scale</legend>
+            <label className="inline-flex items-center gap-1"><input type="radio" name={`${uid}-scale`} checked={!log} onChange={() => setLog(false)} />Linear</label>
+            <label className="inline-flex items-center gap-1"><input type="radio" name={`${uid}-scale`} checked={log} onChange={() => setLog(true)} />Log</label>
+          </fieldset>
+        )}
+        <button type="button" className={`btn ${scaleControl ? "" : "ml-auto"}`} aria-pressed={table} onClick={() => setTable((t) => !t)} data-testid={`chart.${name}.toggle`}>
           View as table
         </button>
       </div>
@@ -112,6 +128,7 @@ export function TimeSeriesChart({ name, title, caption, series, unit, bucketSeco
         <div role="group" tabIndex={0} aria-label={`${title}. Chart; use arrow keys to step through buckets.`} aria-describedby={`${uid}-readout`} onKeyDown={onKey}
           onPointerMove={onPointer} onPointerLeave={() => setIdx(null)} className="relative h-[220px] select-none rounded-[6px] pb-7 pl-16 pr-24 pt-2" data-testid={`chart.${name}.plot`}>
           <div className="relative h-full">
+            {useLog && <span className="absolute -top-1 right-0 -translate-y-full text-xs text-ink-3">log scale</span>}
             {ticks.map((tv) => (
               <div key={tv} className="absolute inset-x-0 border-t border-rule" style={{ top: `${y(tv)}%` }} aria-hidden="true">
                 <span className="absolute right-[calc(100%+6px)] -translate-y-1/2 whitespace-nowrap text-xs text-ink-3">{fmt(unit, tv)}</span>

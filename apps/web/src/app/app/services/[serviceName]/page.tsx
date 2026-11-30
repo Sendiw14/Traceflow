@@ -85,13 +85,13 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
           <Panel title="Latency and errors" id="svc-lat" testId="service.latency-chart">
             <TimeSeriesChart name="svc-latency" title={`Latency percentiles — ${name}`} unit="duration" bucketSeconds={w.bucketSeconds} caption={`${w.bucketSeconds} s buckets · n=${formatCount(series.data.overall.population.sample_count)}`}
               series={[
-                { id: "p50", label: "p50", color: "var(--tf-signal)", points: latencyPoints(series.data.points, "p50") },
-                { id: "p95", label: "p95", color: "var(--tf-violet)", dash: "6 3", points: latencyPoints(series.data.points, "p95") },
-                { id: "p99", label: "p99", color: "var(--tf-ink-2)", dash: "2 3", points: latencyPoints(series.data.points, "p99") },
+                { id: "p50", label: "p50", color: "var(--tf-ink)", points: latencyPoints(series.data.points, "p50") },
+                { id: "p95", label: "p95", color: "var(--tf-ink-2)", dash: "6 3", points: latencyPoints(series.data.points, "p95") },
+                { id: "p99", label: "p99", color: "var(--tf-ink-3)", dash: "2 3", points: latencyPoints(series.data.points, "p99") },
               ]} />
             <div className="mt-4">
               <TimeSeriesChart name="svc-errors" title={`Error rate — ${name}`} unit="percent" bucketSeconds={w.bucketSeconds} caption={`${w.bucketSeconds} s buckets`}
-                series={[{ id: "err", label: "Error rate", color: "var(--tf-error)", points: errorPoints(series.data.points) }]} />
+                series={[{ id: "err", label: "Error rate", color: "var(--tf-fault)", points: errorPoints(series.data.points) }]} />
             </div>
           </Panel>
         ) : <ProblemState problem={series.error} compact />}
@@ -122,8 +122,8 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
               {opSeries && opSeries.ok ? (
                 <TimeSeriesChart name="op-latency" title={`Latency — ${operation}`} unit="duration" bucketSeconds={w.bucketSeconds} caption={`n=${formatCount(opSeries.data.overall.population.sample_count)}`}
                   series={[
-                    { id: "p50", label: "p50", color: "var(--tf-signal)", points: latencyPoints(opSeries.data.points, "p50") },
-                    { id: "p95", label: "p95", color: "var(--tf-violet)", dash: "6 3", points: latencyPoints(opSeries.data.points, "p95") },
+                    { id: "p50", label: "p50", color: "var(--tf-ink)", points: latencyPoints(opSeries.data.points, "p50") },
+                    { id: "p95", label: "p95", color: "var(--tf-ink-2)", dash: "6 3", points: latencyPoints(opSeries.data.points, "p95") },
                   ]} />
               ) : opSeries ? <ProblemState problem={opSeries.error} compact /> : null}
               <p className="mt-2"><Link href={`/app/services/${encodeURIComponent(name)}${rq}`}>Hide operation chart</Link></p>
