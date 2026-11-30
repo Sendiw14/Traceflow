@@ -49,6 +49,8 @@ body { margin: 0; font-size: 16px; line-height: 1.55; font-variant-numeric: tabu
   box-shadow: 0 0 0 4px var(--tf-paper);
 }
 
+/* Component classes live in the components layer so Tailwind utilities (hidden, lg:hidden, sr-only…) override them. */
+@layer components {
 .skip-link {
   position: absolute; left: var(--tf-space-4); top: -100px; z-index: 60;
   background: var(--tf-ink); color: var(--tf-paper); padding: var(--tf-space-2) var(--tf-space-4);
@@ -101,3 +103,4 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 @keyframes tf-bar { from { transform: scaleX(0); opacity: 0; } to { transform: none; opacity: 1; } }
 .hero-skipped .hero-anim .bar { animation: none; }
 @media (prefers-reduced-motion: reduce) { .hero-anim .bar { animation: none; } }
+}

@@ -33,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${archivo.variable} ${mono.variable}`}>
       <body>
-        <a className="skip-link" href="#main">Skip to main content</a>
+        <a className="skip-link" href="#main">Skip to content</a>
         {children}
       </body>
     </html>

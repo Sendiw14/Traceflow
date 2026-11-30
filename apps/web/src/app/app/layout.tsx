@@ -1,7 +1,7 @@
-import Link from "next/link";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { AppNav } from "@/components/AppNav";
+import { AppShell } from "@/components/shell/AppShell";
+import { RAIL_COOKIE } from "@/lib/shell-prefs";
 import { SignOutButton } from "@/components/SignOutButton";
 import { currentAuthMode } from "@/lib/auth/server";
 import { loginUrl, safeNext } from "@/lib/login";
@@ -19,22 +19,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if ((mode.kind === "github" || mode.kind === "misconfigured") && !operator) {
     redirect(loginUrl(safeNext((await headers()).get("x-tf-path") ?? "/app")));
   }
-  return (
-    <div className="min-h-screen md:grid md:grid-cols-[220px_minmax(0,1fr)]">
-      <header className="flex items-center justify-between border-b border-line bg-paper px-4 py-3 md:hidden">
-        <Link href="/" className="font-semibold text-ink no-underline">traceflow</Link>
-      </header>
-      <nav aria-label="Primary" className="flex flex-col border-b border-line bg-paper p-4 md:border-r md:border-b-0">
-        <Link href="/" className="hidden font-semibold text-ink no-underline md:block">traceflow</Link>
-        <AppNav />
-        {mode.kind === "github" && operator && (
-          <div className="mt-4 border-t border-line pt-4 text-sm md:mt-auto" data-testid="shell.operator">
-            <p className="m-0 mb-2 text-ink-3">Signed in as GitHub ID <span className="mono">{operator.githubId}</span></p>
-            <SignOutButton />
-          </div>
-        )}
-      </nav>
-      <main id="main" tabIndex={-1} className="min-w-0 p-4 md:p-8">{children}</main>
+  const foot = mode.kind === "github" && operator ? (
+    <div data-testid="shell.operator">
+      <p className="m-0 mb-2 text-ink-3">Signed in as GitHub ID <span className="mono">{operator.githubId}</span></p>
+      <SignOutButton />
     </div>
-  );
+  ) : <p className="m-0 text-ink-3" data-testid="shell.operator">This profile (local-dev) has no sign-in.</p>;
+  const collapsed = (await cookies()).get(RAIL_COOKIE)?.value === "collapsed";
+  return <AppShell initialCollapsed={collapsed} foot={foot}>{children}</AppShell>;
 }
