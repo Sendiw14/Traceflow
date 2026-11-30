@@ -36,4 +36,4 @@ No virtualisation was added: measurements do not require it (spec §12.9).
 Firefox, WebKit, real Safari and phones; VoiceOver/NVDA; forced-colours and colour-vision emulation on this screen (§15, due at R8); interaction to next paint at 4x for view switch.
 
 ## Gate R3
-No open blockers or majors. **Owner reviews the screenshots and the video.**
+No open blockers or majors. **Owner reviewed the screenshots and the video and approved R3 on 2026-11-30 ("Approve, merge when green").**
