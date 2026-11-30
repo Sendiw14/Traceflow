@@ -31,4 +31,4 @@ Jump (Ctrl/⌘+K: routes, services through a guarded server action, "Open trace"
 - Start times wrap in narrow "Recent traces" panels on the service page.
 
 ## Gate R4
-Task gates (J-02 slow service → slow span; phone investigation through list, tree and table) and sweeps pass. **Owner approval requested.**
+Task gates (J-02 slow service → slow span; phone investigation through list, tree and table) and sweeps pass. **Owner approved R4 and CC-03 on 2026-11-30 ("Approve, merge").** The neighbourhood-drawing keep-or-cut question is still open.
