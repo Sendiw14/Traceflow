@@ -10,11 +10,28 @@ export interface Layout { nodes: LNode[]; byId: Map<string, LNode>; width: numbe
 export function layoutGraph(names: string[], edges: { source: string; target: string }[]): Layout {
   const ids = [...new Set(names)].sort();
   const layer = new Map(ids.map((n) => [n, 0]));
-  // Longest-path layering; iteration cap keeps cyclic graphs terminating (back edges simply point left).
+  // Cycles: drop back edges found by a deterministic depth-first search before layering, so a ring of services
+  // stays a readable left-to-right chain (back edges are still drawn; they just point left).
+  const out = new Map<string, string[]>(ids.map((n) => [n, []]));
+  for (const e of edges) if (e.source !== e.target && out.has(e.source) && out.has(e.target)) out.get(e.source)!.push(e.target);
+  for (const v of out.values()) v.sort();
+  const state = new Map<string, 0 | 1 | 2>(); // 0 new, 1 on stack, 2 done
+  const back = new Set<string>();
+  const visit = (n: string) => {
+    state.set(n, 1);
+    for (const m of out.get(n)!) {
+      const st = state.get(m) ?? 0;
+      if (st === 1) back.add(`${n}\u0000${m}`);
+      else if (st === 0) visit(m);
+    }
+    state.set(n, 2);
+  };
+  for (const n of ids) if (!state.get(n)) visit(n);
+  // Longest-path layering over the remaining acyclic edges.
   for (let i = 0; i < ids.length; i++) {
     let changed = false;
     for (const e of edges) {
-      if (e.source === e.target || !layer.has(e.source) || !layer.has(e.target)) continue;
+      if (e.source === e.target || !layer.has(e.source) || !layer.has(e.target) || back.has(`${e.source}\u0000${e.target}`)) continue;
       const want = Math.min(ids.length - 1, layer.get(e.source)! + 1);
       if (layer.get(e.target)! < want) { layer.set(e.target, want); changed = true; }
     }
