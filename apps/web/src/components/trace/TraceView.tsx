@@ -199,7 +199,7 @@ export function TraceView({ traceBase, traceId, spans, resources, scopes, detail
           {view === "table" ? (
             <SortableTable caption="Spans" columns={tableCols} rows={spans} rowKey={(s) => s.span_id} testId="trace.table" rowTestId="trace.table.row" />
           ) : (
-            <TraceRows ref={listRef} rows={rows} view={view} traceId={traceId} traceStart={axis.start} win={winNs} selected={selected} tabStop={tabStop} onKey={onKey} onRow={onRow} />
+            <TraceRows ref={listRef} maxTicks={phone ? 3 : wide ? 6 : 4} rows={rows} view={view} traceId={traceId} traceStart={axis.start} win={winNs} selected={selected} tabStop={tabStop} onKey={onKey} onRow={onRow} />
           )}
         </div>
         {!phone && inspector}

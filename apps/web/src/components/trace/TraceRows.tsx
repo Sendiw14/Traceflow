@@ -9,6 +9,7 @@ import { formatDuration } from "@/lib/time/nanos";
 import { placeBar, ticks } from "@/lib/trace-zoom";
 
 type Props = {
+  maxTicks: number;
   rows: Row[]; view: "waterfall" | "tree"; traceId: string; traceStart: bigint; win: { start: bigint; end: bigint };
   selected: string | null; tabStop: string | null; onKey: (e: React.KeyboardEvent, i: number) => void; onRow: (i: number) => void;
 };
@@ -16,7 +17,7 @@ const COLS = "md:grid-cols-[minmax(180px,34%)_minmax(0,1fr)]";
 const dur = (ns: string) => (BigInt(ns) < 0n ? "clock skew" : formatDuration(ns));
 
 /** Waterfall and tree rows: an ARIA tree with roving focus (keyboard contract in contract-inventory B-09). */
-export const TraceRows = forwardRef<HTMLDivElement, Props>(function TraceRows({ rows, view, traceId, traceStart, win, selected, tabStop, onKey, onRow }, ref) {
+export const TraceRows = forwardRef<HTMLDivElement, Props>(function TraceRows({ maxTicks, rows, view, traceId, traceStart, win, selected, tabStop, onKey, onRow }, ref) {
   const wf = view === "waterfall";
   const sel = selected ? rows.find((r) => r.node.id === selected)?.node.span ?? null : null;
   const range = Number(win.end - win.start) || 1;
@@ -29,10 +30,9 @@ export const TraceRows = forwardRef<HTMLDivElement, Props>(function TraceRows({ 
         <div className={`sticky top-0 z-[var(--tf-z-sticky)] grid border-b border-edge bg-paper py-1 text-xs text-ink-3 ${COLS}`} aria-hidden="true">
           <span className="max-md:hidden">Span</span>
           <span className="relative h-6">
-            {ticks(traceStart, win.start, win.end, 5).map((o) => {
-              const p = pct(traceStart + o);
-              return <span key={String(o)} className="absolute top-0 whitespace-nowrap border-l border-edge pl-1" style={{ left: `${p}%`, transform: p > 85 ? "translateX(-100%)" : undefined }}>{formatDuration(o)}</span>;
-            })}
+            {ticks(traceStart, win.start, win.end, maxTicks).filter((o) => pct(traceStart + o) <= 90).map((o) => ( // no label crammed against the right edge
+              <span key={String(o)} className="absolute top-0 whitespace-nowrap border-l border-edge pl-1" style={{ left: `${pct(traceStart + o)}%` }}>{formatDuration(o)}</span>
+            ))}
             {headPct !== null && (
               <span className="absolute top-0 whitespace-nowrap rounded-sm border border-ink bg-tape px-1 font-semibold text-ink" data-testid="trace.playhead"
                 style={{ left: `${headPct}%`, transform: headPct > 70 ? "translateX(-100%)" : undefined }}>+{formatDuration(playhead! - traceStart)}</span>
@@ -55,19 +55,19 @@ export const TraceRows = forwardRef<HTMLDivElement, Props>(function TraceRows({ 
                 {s ? <span className="h-4 w-1 shrink-0 rounded-sm" style={{ background: serviceColorVar(s.service_name) }} aria-hidden="true" />
                   : <Icon name="break" size={16} className="shrink-0" />}
                 {err && <><Icon name="error" size={16} className="shrink-0 text-fault" /><span className="sr-only">error</span></>}
-                <span className={`min-w-0 truncate text-sm ${s ? "" : "italic"}`}>{name}{!s && ` (${n.children.length})`}</span>
-                {s && <span className="min-w-0 text-xs text-ink-3 [overflow-wrap:anywhere]">{s.service_name}</span>}
+                <span className={`min-w-0 truncate text-sm ${s ? "" : "italic"}`}><bdi>{name}</bdi>{!s && ` (${n.children.length})`}</span>
+                {s && <span className="min-w-0 max-w-[45%] shrink-[2] truncate text-xs text-ink-3"><bdi>{s.service_name}</bdi></span>}
                 {s && wf && <span className="ml-auto shrink-0 text-xs md:sr-only">{dur(s.duration_nano)}</span>}
               </span>
               {wf ? (
-                <span className="relative h-5 max-md:mt-1" aria-hidden="true">
+                <span className="relative h-5 max-md:mt-1 max-md:h-3" aria-hidden="true">
                   {s && BigInt(s.duration_nano) < 0n && <span className="absolute left-0 top-0.5 text-xs text-ink-2">clock skew: not on the time axis</span>}
                   {bar?.outside && <span className="absolute left-0 top-0.5 text-xs text-ink-3">outside the shown window</span>}
                   {bar && !bar.outside && s && (
                     <>
-                      <span data-testid="trace.waterfall.bar" className={`absolute top-1 h-3 rounded-[2px] ${err ? "bg-fault" : ""} ${bar.clipStart ? "rounded-l-none border-l-2 border-dashed border-ink" : ""} ${bar.clipEnd ? "rounded-r-none border-r-2 border-dashed border-ink" : ""}`}
+                      <span data-testid="trace.waterfall.bar" className={`absolute top-0.5 h-4 rounded-[2px] max-md:top-0 max-md:h-3 ${err ? "bg-fault" : ""} ${bar.clipStart ? "rounded-l-none border-l-2 border-dashed border-ink" : ""} ${bar.clipEnd ? "rounded-r-none border-r-2 border-dashed border-ink" : ""}`}
                         style={{ left: `${bar.leftPct}%`, width: `max(2px, ${bar.widthPct}%)`, background: err ? undefined : serviceColorVar(s.service_name), boxShadow: err ? `inset 4px 0 0 ${serviceColorVar(s.service_name)}` : undefined }} />
-                      <span className={`absolute top-0 whitespace-nowrap text-xs max-md:hidden ${bar.label === "inside" ? "font-medium text-paper" : "text-ink-2"}`}
+                      <span className={`absolute top-0.5 whitespace-nowrap text-xs leading-4 max-md:hidden ${bar.label === "inside" ? "font-medium text-paper" : "text-ink-2"}`}
                         style={bar.label === "inside" ? { left: `calc(${bar.leftPct}% + 8px)` } : bar.label === "after" ? { left: `calc(${bar.leftPct + bar.widthPct}% + 6px)` } : { right: `calc(${100 - bar.leftPct}% + 6px)` }}>{dur(s.duration_nano)}</span>
                     </>
                   )}

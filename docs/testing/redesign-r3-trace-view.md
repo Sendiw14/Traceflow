@@ -1,23 +1,39 @@
-# Solid Time redesign — R3 trace view (progress record, not yet at gate)
+# Solid Time redesign — R3 trace view (gate record)
 
-**Date:** 2026-11-30 · **Branch:** `redesign/r3-trace-view`
+**Date:** 2026-11-30 · **Branch:** `redesign/r3-trace-view` · **Spec:** §7, §11.5, §12.9, §13–16
 
-## Done
-- Pure helpers `lib/trace-zoom.ts` (window zoom/pan/drag, 1-2-5 ticks, bar clipping and label placement) with 7 tests.
-- Trace view rebuilt: overview strip with time-window zoom (drag plus Zoom in/out, Earlier, Later, Reset; "Showing x to y of z"; aggregated above 240 rows and says so), sticky ruler with tape playhead tag, rows with service-colour tab, error icon + "error" text, dimension bars whose duration label never leaves the plot, dashed clipped ends, "outside the shown window", clock skew kept off the axis, phone two-line rows; inspector beside the views from 1320 px, below with "Go to span details" from 768 px, bottom sheet `<dialog>` under 768 px (Next error span does not open it; Close returns focus to the row). Header facts restyled as a ruled strip. Keyboard contract unchanged.
-- Fixed while building: `.btn` was `inline-block` (unlayered) and stacked icons over labels; row `aria-label` broke WCAG 2.5.3 (axe) and was removed.
+## What changed
+- Overview strip with a local time window: pointer drag plus Zoom in, Zoom out, Earlier, Later, Reset; "Showing x to y of z"; aggregates rows above 240 lines and says so. It changes only on explicit actions.
+- Sticky ruler (3, 4 or 6 ticks by width) with a tape playhead tag at the selected span's start offset, and a playhead line.
+- Rows: service-colour tab, error icon + screen-reader "error", one-line truncated names, `<bdi>`-isolated telemetry; 16 px bars in the service colour (fault fill for errors with the service tab kept); duration labels inside, after or before the bar so they never leave the plot; dashed clipped ends; "outside the shown window"; clock skew kept off the axis.
+- Inspector: beside the views from 1320 px; below with "Go to span details" (focuses its heading) from 768 px; under 768 px a bottom-sheet `<dialog>` opened by tapping a row or "Details". "Next error span" never opens it; Close returns focus to the row and keeps the selection; Escape closes the sheet first.
+- "Show this span" when the selected span is outside the window.
+- Header facts as a ruled strip; duration prominent with its basis.
+- Keyboard contract and every test ID unchanged.
 
-## Tests (local)
-Unit 166 passed (8 auth-DB skipped). Real stack: a11y, journeys (J-02, J-03), demo, mobile specs 56/56 after the axe fix; a full real-stack run before that fix was 99/101 (the two axe failures, now fixed). Fixture: states + new `e2e/states/trace-view.spec.ts` (zoom, playhead, show-span, placement, phone sheet) **31/31**.
+## Evidence
+| Check | Result |
+|---|---|
+| Unit | 166 passed, 8 skipped (auth DB, CI only) — incl. `trace-zoom.test.ts` (7) |
+| Real stack e2e incl. J-02, J-03, demo, mobile, a11y (axe), sweep | **101/101** |
+| Fixture state + trace-view specs | **31/31** (zoom, playhead, show-span, placement at 1440/1024, phone sheet, hostile telemetry) |
+| Screenshots | `docs/testing/screenshots/r3-trace/`: 14 states × 375/768/1440 + phone sheet |
+| Video | `docs/testing/screenshots/r3-trace/keyboard-1440.webm` (keyboard-only: Next error span, arrows, Enter, Escape, zoom, reset) |
+| Critique | two passes, `docs/testing/redesign-review.md` (6 fixed, 3 open minor/polish for R4/R5) |
 
-## Large-trace measurements (fixture API, Chromium, macOS laptop)
-| Spans | CPU | First rows after response | Keyboard-operable | Select | Expand/collapse | Budget |
+## Large traces (fixture API, Chromium, macOS laptop)
+| Spans | CPU | First rows after response | Keyboard-operable | Select | Expand/collapse | Budget (§16) |
 |---|---|---|---|---|---|---|
-| 1,000 | 1x | 670 ms | 700 ms | 43 ms | 16 ms | 2.5 s / 200 ms — PASS |
-| 5,000 | 1x | 441 ms | 717 ms | 109 ms | 41 ms | 5 s / 200 ms — PASS |
+| 1,000 | 1x | 670 ms | 700 ms | 43 ms | 16 ms | ≤ 2.5 s, ≤ 200 ms — PASS |
+| 5,000 | 1x | 441 ms | 717 ms | 109 ms | 41 ms | ≤ 5 s, ≤ 200 ms — PASS |
 | 5,001 (opens collapsed) | 1x | 193 ms | 529 ms | 29 ms | 3 ms | PASS |
 | 1,000 | 4x | 424 ms | 864 ms | 29 ms | 28 ms | informational |
-| 5,000 | 4x | 1,134 ms | 1,144 ms | 24 ms | **504 ms** (collapse all 5,000 rows) | 200 ms is an unthrottled budget; 4x shows headroom is small |
+| 5,000 | 4x | 1,134 ms | 1,144 ms | 24 ms | 504 ms (collapse all) | informational: little headroom at 4x |
 
-## Left for the R3 gate
-Full real-stack run after the last fixes; sweep run; screenshot set (375/768/1440, all states) and a video for the owner; two critique passes in `docs/testing/redesign-review.md`; 768 px check; demo trace page check; hostile-telemetry look.
+No virtualisation was added: measurements do not require it (spec §12.9).
+
+## Not tested
+Firefox, WebKit, real Safari and phones; VoiceOver/NVDA; forced-colours and colour-vision emulation on this screen (§15, due at R8); interaction to next paint at 4x for view switch.
+
+## Gate R3
+No open blockers or majors. **Owner reviews the screenshots and the video.**

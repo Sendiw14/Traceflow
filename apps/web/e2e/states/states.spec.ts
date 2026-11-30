@@ -102,6 +102,9 @@ test("hostile telemetry renders as inert text", async ({ page }) => {
   expect(await page.locator("img[src='x']").count()).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   expect(dialogs).toBe(0);
+  // Bidirectional overrides stay inside their own isolate; long names never stack into tall rows.
+  expect(await page.locator("h1 bdi").count()).toBeGreaterThan(0);
+  for (const h of await page.getByTestId("trace.waterfall.row").evaluateAll((rs) => rs.map((r) => r.getBoundingClientRect().height))) expect(h).toBeLessThan(48);
 });
 
 test("settings: read-only, failed retention run", async ({ page }) => {

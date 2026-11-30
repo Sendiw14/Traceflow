@@ -58,7 +58,7 @@ export async function TraceDetail({ traceId, spanParam, traceBase, listHref, lis
       <nav aria-label="Breadcrumb" className="mb-2 text-sm text-ink-3">
         <Link href={listHref}>{listLabel}</Link> <span aria-hidden="true">/</span> <span aria-current="page" className="mono">{traceId.slice(0, 8)}</span>
       </nav>
-      <PageHeader title={sum.root ? `${sum.root.service_name}: ${sum.root.name}` : "Trace (root not received)"} testId="trace.header">
+      <PageHeader title={sum.root ? <><bdi>{sum.root.service_name}</bdi>: <bdi>{sum.root.name}</bdi></> : "Trace (root not received)"} testId="trace.header">
         <Freshness updated={formatClock(t.freshness.generated_at)} lastSpan={t.freshness.last_span_received_at ? formatClock(t.freshness.last_span_received_at) : null} polling={false} />
       </PageHeader>
 
@@ -69,7 +69,7 @@ export async function TraceDetail({ traceId, spanParam, traceBase, listHref, lis
         <div><dt className="text-xs text-ink-3">Spans</dt><dd className="m-0 pt-1">{formatCount(sum.span_count)}</dd></div>
         <div><dt className="text-xs text-ink-3">Start (UTC)</dt><dd className="m-0 pt-1">{formatTimestampUTC(sum.start_unix_nano)}</dd></div>
         <div><dt className="text-xs text-ink-3">End (UTC)</dt><dd className="m-0 pt-1">{endNs !== null ? formatTimestampUTC(endNs) : "—"}</dd></div>
-        <div className="min-w-0"><dt className="text-xs text-ink-3">Services</dt><dd className="m-0 pt-1 [overflow-wrap:anywhere]">{sum.service_names.join(", ")}{sum.service_count > sum.service_names.length ? ` +${sum.service_count - sum.service_names.length}` : ""}</dd></div>
+        <div className="min-w-0"><dt className="text-xs text-ink-3">Services</dt><dd className="m-0 pt-1 [overflow-wrap:anywhere]">{sum.service_names.map((n, i) => <span key={n}>{i > 0 && ", "}<bdi>{n}</bdi></span>)}{sum.service_count > sum.service_names.length ? ` +${sum.service_count - sum.service_names.length}` : ""}</dd></div>
       </dl>
 
       <div data-testid="trace.notices" className="mb-3">
