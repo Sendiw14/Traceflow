@@ -5,7 +5,7 @@ import type { ApiProblem } from "@/lib/server/data";
 import { problemCopy } from "@/lib/problem-copy";
 import { RetryButton } from "./RetryButton";
 
-export function PageHeader({ title, children, testId }: { title: string; children?: ReactNode; testId?: string }) {
+export function PageHeader({ title, children, testId }: { title: ReactNode; children?: ReactNode; testId?: string }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4" data-testid={testId}>
       <h1 className="text-2xl font-semibold md:text-3xl">{title}</h1>

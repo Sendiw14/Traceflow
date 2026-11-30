@@ -77,15 +77,15 @@ export function SpanInspector({ traceBase, traceId, selected, liteSpan, fullSpan
   return (
     <aside aria-labelledby="inspector-h" className="border-t-2 border-ink bg-paper px-1 py-3 max-md:px-4" data-testid="trace.inspector" aria-busy={loading}>
       <div className="flex items-start justify-between gap-2">
-        <h2 id="inspector-h" tabIndex={-1} className="m-0 break-words text-lg font-bold [font-stretch:108%]" data-testid="trace.inspector.title">{heading}</h2>
+        <h2 id="inspector-h" tabIndex={-1} className="m-0 break-words text-lg font-bold [font-stretch:108%]" data-testid="trace.inspector.title"><bdi>{heading}</bdi></h2>
         <button type="button" className="btn inline-flex items-center gap-1 px-2 py-1 text-sm" onClick={onClose} data-testid="trace.inspector.close"><Icon name="close" size={16} />Close</button>
       </div>
       <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
         <Badge tone={span.status.code === "error" ? "error" : span.status.code === "ok" ? "ok" : "neutral"}>status: {span.status.code}</Badge>
         <span className="text-ink-3">kind: {span.kind}</span>
-        <span className="text-ink-3">service: {span.service_name}</span>
+        <span className="text-ink-3">service: <bdi>{span.service_name}</bdi></span>
       </p>
-      {span.status.message && <p className="mt-1 break-words text-sm" data-testid="trace.inspector.status-message">Status message: {span.status.message}</p>}
+      {span.status.message && <p className="mt-1 break-words text-sm" data-testid="trace.inspector.status-message">Status message: <bdi>{span.status.message}</bdi></p>}
       {span.quality.negative_duration && <p role="status" className="mt-2 flex items-center gap-1.5 text-sm"><Icon name="clock-skew" size={16} />Negative duration: clock skew between emitter and recorder.</p>}
       {span.quality.truncated && <p role="status" className="mt-2 flex items-center gap-1.5 text-sm"><Icon name="warning" size={16} />Some values were truncated at ingestion.</p>}
 
