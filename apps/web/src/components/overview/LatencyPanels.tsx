@@ -1,38 +1,30 @@
-import { TimeSeriesChart } from "@/components/charts/TimeSeriesChart";
-import { Panel, ProblemState } from "@/components/ui";
+import { ProblemState } from "@/components/ui";
 import { formatCount } from "@/lib/format";
 import { errorPoints, latencyPoints, throughputPoints } from "@/lib/series";
 import type { Result, Schemas } from "@/lib/server/data";
 import type { Window } from "@/lib/time/window";
+import { AlignedCharts } from "./AlignedCharts";
 
-/** Latency, error-rate and throughput charts from one server-latency series (shared by /app and /demo). */
+/** Latency, error-rate and throughput from one server-latency series, aligned on one time axis with a shared cursor (shared by /app and /demo). */
 export function LatencyPanels({ series, w }: { series: Result<Schemas["LatencySeries"]>; w: Window }) {
+  if (!series.ok) return <div className="mt-6"><ProblemState problem={series.error} compact /></div>;
+  const b = `${w.bucketSeconds} s buckets`;
   return (
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        {series.ok ? (
-          <>
-            <Panel title="Latency (SERVER spans)" id="lat" className="lg:col-span-2" testId="overview.latency-chart">
-              <TimeSeriesChart name="latency" title="Latency percentiles" unit="duration" bucketSeconds={w.bucketSeconds}
-                caption={`${w.bucketSeconds} s buckets · n=${formatCount(series.data.overall.population.sample_count)}`}
-                series={[
-                  { id: "p50", label: "p50", color: "var(--tf-signal)", points: latencyPoints(series.data.points, "p50") },
-                  { id: "p95", label: "p95", color: "var(--tf-violet)", dash: "6 3", points: latencyPoints(series.data.points, "p95") },
-                  { id: "p99", label: "p99", color: "var(--tf-ink-2)", dash: "2 3", points: latencyPoints(series.data.points, "p99") },
-                ]} />
-              <p className="mt-2 text-xs text-ink-3">{series.data.overall.population.note} Percentiles appear only when a bucket has enough samples (p95 ≥ 20, p99 ≥ 100).</p>
-            </Panel>
-            <Panel title="Error rate" id="err" testId="overview.error-chart">
-              <TimeSeriesChart name="errors" title="Error rate (error SERVER spans / SERVER spans)" unit="percent" bucketSeconds={w.bucketSeconds} caption={`${w.bucketSeconds} s buckets`}
-                series={[{ id: "err", label: "Error rate", color: "var(--tf-error)", points: errorPoints(series.data.points) }]} />
-            </Panel>
-            <Panel title="Throughput" id="thr" testId="overview.throughput-chart">
-              <TimeSeriesChart name="throughput" title="Requests per second (SERVER spans)" unit="rate" bucketSeconds={w.bucketSeconds} caption={`${w.bucketSeconds} s buckets`}
-                series={[{ id: "thr", label: "Requests/s", color: "var(--tf-signal-strong)", points: throughputPoints(series.data.points, w.bucketSeconds) }]} />
-            </Panel>
-          </>
-        ) : (
-          <div className="lg:col-span-2"><ProblemState problem={series.error} compact /></div>
-        )}
-      </div>
+    <div className="mt-6">
+      <AlignedCharts bucketSeconds={w.bucketSeconds} charts={[
+        { name: "latency", testId: "overview.latency-chart", title: "Latency percentiles (SERVER spans)", unit: "duration",
+          caption: `${b} · n=${formatCount(series.data.overall.population.sample_count)}`,
+          note: `${series.data.overall.population.note} A percentile appears only when a bucket has enough samples (p95 ≥ 20, p99 ≥ 100).`,
+          series: [
+            { id: "p50", label: "p50", color: "var(--tf-ink)", points: latencyPoints(series.data.points, "p50") },
+            { id: "p95", label: "p95", color: "var(--tf-ink-2)", dash: "6 3", points: latencyPoints(series.data.points, "p95") },
+            { id: "p99", label: "p99", color: "var(--tf-ink-3)", dash: "2 3", points: latencyPoints(series.data.points, "p99") },
+          ] },
+        { name: "errors", testId: "overview.error-chart", title: "Error rate (error SERVER spans / SERVER spans)", unit: "percent", caption: b,
+          series: [{ id: "err", label: "Error rate", color: "var(--tf-fault)", points: errorPoints(series.data.points) }] },
+        { name: "throughput", testId: "overview.throughput-chart", title: "Requests per second (SERVER spans)", unit: "rate", caption: b,
+          series: [{ id: "thr", label: "Requests/s", color: "var(--tf-ink)", points: throughputPoints(series.data.points, w.bucketSeconds) }] },
+      ]} />
+    </div>
   );
 }

@@ -6,7 +6,7 @@ import { OverviewBody } from "@/components/overview/OverviewBody";
 import { RangeBar, SamplingCaveat } from "@/components/Scope";
 import { ServicesTable } from "@/components/ServicesTable";
 import { TraceTable } from "@/components/TraceTable";
-import { EmptyState, Kpi, Notice, PageHeader, Panel, ProblemState } from "@/components/ui";
+import { EmptyState, Kpi, Notice, PageHeader, Panel, ProblemState, MeasureStrip } from "@/components/ui";
 import { formatClock, formatCount, formatDateTime, formatFraction, formatPercentile, insufficientReason, shortId } from "@/lib/format";
 import { parseMinDuration, parseTraceFilters, qs, type SearchParams } from "@/lib/query/params";
 import { getOverview, getService, getServerLatency, listServices, listTraces } from "@/lib/server/data";
@@ -78,13 +78,13 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
           ) : (
             <div className="grid gap-4">
               {!svc.data.service.observed_in_window && <Notice kind="warn">No spans from this service in this window.</Notice>}
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+              <MeasureStrip cols={5}>
                 <Kpi testId="demo.service.requests" label="Requests" value={formatCount(svc.data.service.server.request_count)} note="SERVER spans" />
                 <Kpi testId="demo.service.error-rate" label="Error rate" value={formatFraction(svc.data.service.server.error_fraction)} note={`${formatCount(svc.data.service.server.error_count)} errors`} />
                 {(["p50", "p95", "p99"] as const).map((k) => (
-                  <Kpi key={k} testId={`demo.service.${k}`} label={k} value={formatPercentile(svc.data.service.server.latency[k])} note={svc.data.service.server.latency[k] === null ? insufficientReason(k, svc.data.service.server.population.sample_count) : undefined} />
+                  <Kpi key={k} testId={`demo.service.${k}`} label={k} value={formatPercentile(svc.data.service.server.latency[k])} withheld={svc.data.service.server.latency[k] === null ? insufficientReason(k, svc.data.service.server.population.sample_count) : undefined} />
                 ))}
-              </div>
+              </MeasureStrip>
               <Panel title="Operations" id="demo-ops">
                 {svc.data.operations.length === 0 ? <p className="text-sm text-ink-2">No SERVER operations in this window.</p> : (
                   <div className="overflow-x-auto"><table className="data stack" data-testid="demo.operations">

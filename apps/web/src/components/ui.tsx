@@ -84,13 +84,28 @@ export function Badge({ tone, children, testId }: { tone: "ok" | "error" | "warn
   );
 }
 
-export function Kpi({ label, value, note, testId, href }: { label: string; value: ReactNode; note?: ReactNode; testId: string; href?: string }) {
+/** One measure in a ruled measure strip (spec §13). A withheld percentile is a hatched slot with its reason (law 3). */
+export function Kpi({ label, value, note, testId, href, withheld }: { label: string; value: ReactNode; note?: ReactNode; testId: string; href?: string; withheld?: string }) {
   return (
-    <div className="rounded-lg border border-line bg-paper p-4" data-testid={testId}>
-      <p className="text-sm text-ink-3">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
-      {note && <p className="mt-1 text-xs text-ink-3">{note}</p>}
-      {href && <Link href={href} className="mt-1 inline-block text-xs">View example</Link>}
+    <div role="listitem" className="min-w-0 border-rule px-4 py-3" data-testid={testId}>
+      <p className="m-0 text-sm text-ink-3">{label}</p>
+      {withheld ? (
+        <p className="m-0 mt-1 rounded-[2px] px-2 py-1 text-sm text-ink-2" style={{ backgroundImage: "repeating-linear-gradient(45deg, var(--tf-rule) 0 1.5px, transparent 1.5px 6px)" }}>{withheld}</p>
+      ) : (
+        <p className="m-0 mt-1 text-2xl font-bold tabular-nums [font-stretch:108%]">{value}</p>
+      )}
+      {note && <p className="m-0 mt-1 text-sm text-ink-3">{note}</p>}
+      {href && <Link href={href} className="mt-1 inline-block text-sm">View example</Link>}
+    </div>
+  );
+}
+
+/** Ruled band of measures (spec §12.6): a semantic list, two columns on phones. */
+export function MeasureStrip({ children, cols = 6, id, testId }: { children: ReactNode; cols?: 5 | 6; id?: string; testId?: string }) {
+  return (
+    <div role="list" id={id} tabIndex={id ? -1 : undefined} data-testid={testId}
+      className={`grid grid-cols-2 border-y border-rule md:grid-cols-3 ${cols === 6 ? "xl:grid-cols-6" : "xl:grid-cols-5"} [&>*]:border-l [&>*:nth-child(2n+1)]:max-md:border-l-0`}>
+      {children}
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { Freshness } from "@/components/Freshness";
 import { TimeSeriesChart } from "@/components/charts/TimeSeriesChart";
 import { RangeBar, SamplingCaveat } from "@/components/Scope";
 import { TraceTable } from "@/components/TraceTable";
-import { Kpi, Notice, PageHeader, Panel, ProblemState } from "@/components/ui";
+import { Kpi, Notice, PageHeader, Panel, ProblemState, MeasureStrip } from "@/components/ui";
 import { formatClock, formatCount, formatDateTime, formatFraction, formatPercentile, insufficientReason, shortId } from "@/lib/format";
 import { decodeParam, first, qs, type SearchParams } from "@/lib/query/params";
 import { errorPoints, latencyPoints } from "@/lib/series";
@@ -54,7 +54,7 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
   const d = r.data;
   const s = d.service;
   const n = s.server.population.sample_count;
-  const pct = (k: "p50" | "p95" | "p99") => (s.server.latency[k] === null ? { value: "—", note: insufficientReason(k, n) } : { value: formatPercentile(s.server.latency[k]), note: undefined });
+  const pct = (k: "p50" | "p95" | "p99") => (s.server.latency[k] === null ? { value: "—", withheld: insufficientReason(k, n) } : { value: formatPercentile(s.server.latency[k]), note: undefined });
   return (
     <div data-testid="service">
       <nav aria-label="Breadcrumb" className="mb-2 text-sm text-ink-3"><Link href="/app/services">Services</Link> <span aria-hidden="true">/</span> <span aria-current="page">{name}</span></nav>
@@ -70,13 +70,13 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
       ) : n === 0 ? (
         <Notice testId="service.no-server">This service has spans but no SERVER spans in this window, so request statistics are unavailable.</Notice>
       ) : (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" data-testid="service.summary" id="results" tabIndex={-1}>
+        <MeasureStrip cols={5} id="results" testId="service.summary">
           <Kpi testId="service.kpi.requests" label="Requests" value={formatCount(s.server.request_count)} note="SERVER spans" />
           <Kpi testId="service.kpi.error-rate" label="Error rate" value={formatFraction(s.server.error_fraction)} note={`${formatCount(s.server.error_count)} errors`} />
           <Kpi testId="service.kpi.p50" label="p50" {...pct("p50")} />
           <Kpi testId="service.kpi.p95" label="p95" {...pct("p95")} />
           <Kpi testId="service.kpi.p99" label="p99" {...pct("p99")} />
-        </div>
+        </MeasureStrip>
       )}
       {n > 0 && <p className="mt-2 text-xs text-ink-3">{s.server.population.note} n={formatCount(n)}.</p>}
 

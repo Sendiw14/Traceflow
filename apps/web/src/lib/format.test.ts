@@ -16,7 +16,7 @@ describe("format", () => {
     expect(formatCount(1234567)).toBe("1,234,567");
   });
   it("explains insufficient samples", () => {
-    expect(insufficientReason("p95", 12)).toBe("p95 needs 20 samples; this window has 12");
+    expect(insufficientReason("p95", 12)).toBe("p95 not shown: 12 samples (needs 20)"); // CC-03
   });
   it("formats UTC clock", () => {
     expect(formatClock("1763800000123456789")).toBe("08:26:40");
