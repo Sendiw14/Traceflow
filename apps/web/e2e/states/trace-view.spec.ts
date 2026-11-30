@@ -92,3 +92,21 @@ test("phone: tapping a row opens the bottom sheet; Close returns focus to the ro
   await expect(page.getByRole("treeitem", { selected: true })).toHaveCount(1); // closing the sheet keeps the selection
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+test("M-10: rows from an automatic refresh wait behind 'N new traces'; the user decides when they appear", async ({ page }) => {
+  await scenario(page, "baseline");
+  await page.goto("/app");
+  await page.waitForLoadState("networkidle");
+  const recent = page.getByTestId("overview.recent-traces");
+  const before = await recent.getByTestId("traces.list.row").count();
+  const lateId = await scenario(page, "late-spans"); // adds one recent trace
+  await page.getByLabel(/Auto-refresh every/).check();
+  const more = page.getByTestId("traces.new");
+  await expect(more).toHaveText("1 new trace", { timeout: 15_000 });
+  await expect(recent.locator(`a[data-trace="${lateId}"]`)).toHaveCount(0); // held, not inserted
+  await page.getByLabel(/Auto-refresh every/).uncheck();
+  await more.click();
+  await expect(recent.locator(`a[data-trace="${lateId}"]`)).toHaveCount(1);
+  await expect(more).toHaveCount(0);
+  expect(await recent.getByTestId("traces.list.row").count()).toBeGreaterThanOrEqual(Math.min(before, 20));
+});

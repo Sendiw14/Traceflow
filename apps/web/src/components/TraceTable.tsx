@@ -34,9 +34,25 @@ export function TraceTable({ initial, nextCursor, query, caption, rangeQuery = "
   const focusId = useRef<string | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
 
-  // A server re-render (filters, refresh) delivers new `initial` and replaces the appended pages.
+  // A server re-render (filters, refresh) delivers new `initial`. After an automatic refresh, new rows wait behind
+  // "N new traces" until the user asks (motion-spec M-10); any other re-render replaces the rows at once.
+  const [automatic, setAutomatic] = useState(false);
+  useEffect(() => {
+    const on = (e: Event) => setAutomatic((e as CustomEvent<{ automatic: boolean }>).detail.automatic);
+    window.addEventListener("tf:refresh", on);
+    return () => window.removeEventListener("tf:refresh", on);
+  }, []);
   const [prev, setPrev] = useState(initial);
-  if (prev !== initial) { setPrev(initial); setRows(initial); setCursor(nextCursor ?? null); setError(null); }
+  const [held, setHeld] = useState<{ rows: T[]; cursor: string | null; added: number } | null>(null);
+  if (prev !== initial) {
+    setPrev(initial);
+    const seen = new Set(rows.map((x) => x.trace_id));
+    const added = initial.filter((x) => !seen.has(x.trace_id)).length;
+    if (automatic && added > 0) setHeld({ rows: initial, cursor: nextCursor ?? null, added });
+    else { setRows(initial); setCursor(nextCursor ?? null); setHeld(null); }
+    setError(null);
+  }
+  const showHeld = () => { if (!held) return; setRows(held.rows); setCursor(held.cursor); setHeld(null); setAnnounce(`${held.added} new traces shown`); };
   useEffect(() => {
     if (!focusId.current) return;
     wrap.current?.querySelector<HTMLElement>(`a[data-trace="${focusId.current}"]`)?.focus();
@@ -67,8 +83,8 @@ export function TraceTable({ initial, nextCursor, query, caption, rangeQuery = "
   const PH = "max-md:sr-only"; // phone: kept for assistive technology, not shown
   const cols: Column<T>[] = [
     { id: "start", header: "Start (UTC)", className: "max-md:order-3", sort: (t) => parseNanos(t.start_unix_nano), cell: (t) => (
-      <Link data-trace={t.trace_id} href={`${traceBase}/${t.trace_id}${rangeQuery}`} aria-label={`Trace ${t.trace_id}, started ${formatDateTime(t.start_unix_nano)}`}><span className="max-md:hidden">{formatDateTime(t.start_unix_nano)}</span><span className="md:hidden">{formatDateTime(t.start_unix_nano).slice(11, 19)}</span></Link>) },
-    { id: "id", header: "Trace ID", className: PH, cell: (t) => <span className="mono">{shortId(t.trace_id)}</span> },
+      <Link data-trace={t.trace_id} href={`${traceBase}/${t.trace_id}${rangeQuery}`} aria-label={`Trace ${t.trace_id}, started ${formatDateTime(t.start_unix_nano)}`}><span className="whitespace-nowrap max-md:hidden max-lg:hidden">{formatDateTime(t.start_unix_nano)}</span><span className="whitespace-nowrap max-md:hidden lg:hidden">{formatDateTime(t.start_unix_nano).slice(11, 19)}</span><span className="md:hidden">{formatDateTime(t.start_unix_nano).slice(11, 19)}</span></Link>) },
+    { id: "id", header: "Trace ID", className: PH, hideBelowLg: true, cell: (t) => <span className="mono">{shortId(t.trace_id)}</span> },
     { id: "root", header: "Root operation", className: "max-md:order-1 max-md:basis-full max-md:font-medium", sort: (t) => t.root?.name ?? "", cell: (t) => (
       <span className="inline-flex min-w-0 items-center gap-1.5">
         {t.error_span_count > 0 && <Icon name="error" size={16} className="shrink-0 text-fault md:hidden" />}
@@ -95,12 +111,13 @@ export function TraceTable({ initial, nextCursor, query, caption, rangeQuery = "
       ); } },
     { id: "spans", header: "Spans", align: "num", className: "max-md:order-4 max-md:after:content-['_spans']", sort: (t) => t.span_count, cell: (t) => formatCount(t.span_count) },
     { id: "err", header: "Errors", align: "num", className: PH, sort: (t) => t.error_span_count, cell: (t) => (t.error_span_count > 0 ? <span className="inline-flex items-center gap-1 font-medium text-fault"><Icon name="error" size={16} />{t.error_span_count}</span> : "0") },
-    { id: "status", header: "Status", className: PH, sort: (t) => t.error_span_count, cell: (t) => (t.error_span_count > 0 ? <Badge tone="error">Error</Badge> : <Badge tone="neutral">No error spans</Badge>) },
+    { id: "status", header: "Status", className: PH, hideBelowLg: true, sort: (t) => t.error_span_count, cell: (t) => (t.error_span_count > 0 ? <Badge tone="error">Error</Badge> : <Badge tone="neutral">No error spans</Badge>) },
     { id: "complete", header: "Completeness", className: "max-md:order-6", cell: completeness },
   ];
 
   return (
     <div ref={wrap}>
+      {held && <p className="m-0 mb-2"><button type="button" className="btn btn-primary" onClick={showHeld} data-testid="traces.new">{held.added} new trace{held.added === 1 ? "" : "s"}</button></p>}
       <SortableTable caption={caption} columns={cols} rows={rows} rowKey={(t) => t.trace_id} testId="traces.list" rowTestId="traces.list.row" layout="custom"
         theadClassName="max-md:hidden" rowClassName="max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-1 max-md:border-b max-md:border-rule max-md:py-2 max-md:[&>td]:border-0 max-md:[&>td]:p-0" />
       {query && (

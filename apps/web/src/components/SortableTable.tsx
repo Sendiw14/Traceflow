@@ -12,6 +12,8 @@ export interface Column<T> {
   cell: (row: T) => ReactNode;
   /** Extra classes for this column's cells (custom phone layouts). */
   className?: string;
+  /** Middle widths show priority columns only; this column stays for assistive technology below 1024 px. */
+  hideBelowLg?: boolean;
 }
 
 type Dir = "asc" | "desc";
@@ -41,7 +43,7 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, testId, rowTe
         <thead className={theadClassName}>
           <tr>
             {columns.map((c) => (
-              <th key={c.id} scope="col" className={c.align === "num" ? "num" : undefined}
+              <th key={c.id} scope="col" className={`${c.align === "num" ? "num" : ""} ${c.hideBelowLg ? "max-lg:sr-only" : ""}`}
                 aria-sort={sort?.id === c.id ? (sort.dir === "asc" ? "ascending" : "descending") : c.sort ? "none" : undefined}>
                 {c.sort ? (
                   <button type="button" className="inline-flex cursor-pointer items-center border-0 bg-transparent p-0 font-semibold text-ink-2"
@@ -57,7 +59,7 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, testId, rowTe
           {sorted.map((r) => (
             <tr key={rowKey(r)} data-testid={rowTestId} className={rowClassName}>
               {columns.map((c) => (
-                <td key={c.id} data-label={c.header} className={`${c.align === "num" ? "num" : ""} ${c.className ?? ""}`}>{c.cell(r)}</td>
+                <td key={c.id} data-label={c.header} className={`${c.align === "num" ? "num" : ""} ${c.hideBelowLg ? "max-lg:sr-only" : ""} ${c.className ?? ""}`}>{c.cell(r)}</td>
               ))}
             </tr>
           ))}
