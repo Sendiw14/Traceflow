@@ -31,7 +31,7 @@ export function OverviewBody({ ov, service, neverIngested, w, base, onboardingHr
     return v === null ? { value: "—", note: insufficientReason(key, n) } : { value: formatPercentile(v), note: undefined };
   };
   return (
-    <div data-testid="overview.kpis">
+    <div id="results" tabIndex={-1} data-testid="overview.kpis">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi testId="overview.kpi.requests" label="Requests" value={formatCount(t.request_count)} note="SERVER spans" />
         <Kpi testId="overview.kpi.error-rate" label="Error rate" value={formatFraction(t.error_fraction)} note={`${formatCount(t.error_count)} errors`} href={link(ex.latest_error_trace_id, ex.latest_error_span_id)} />

@@ -70,7 +70,7 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
       ) : n === 0 ? (
         <Notice testId="service.no-server">This service has spans but no SERVER spans in this window, so request statistics are unavailable.</Notice>
       ) : (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" data-testid="service.summary">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" data-testid="service.summary" id="results" tabIndex={-1}>
           <Kpi testId="service.kpi.requests" label="Requests" value={formatCount(s.server.request_count)} note="SERVER spans" />
           <Kpi testId="service.kpi.error-rate" label="Error rate" value={formatFraction(s.server.error_fraction)} note={`${formatCount(s.server.error_count)} errors`} />
           <Kpi testId="service.kpi.p50" label="p50" {...pct("p50")} />

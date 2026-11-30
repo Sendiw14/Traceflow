@@ -70,3 +70,26 @@ test("the first Tab reaches 'Skip to content'", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
 });
+
+test("D-13: 'Skip to results' is the second tab stop on data pages and lands before the first trace link", async ({ page }) => {
+  await page.goto("/app/traces");
+  await hydrated(page);
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to results" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  let presses = 0;
+  for (; presses < 10; presses++) { await page.keyboard.press("Tab"); if (await page.evaluate(() => document.activeElement?.matches("a[data-trace]"))) break; }
+  expect(presses, "tab presses from results to the first trace link").toBeLessThan(10);
+});
+
+test("D-08: at 375 px each trace in the list is a compact three-line row with no sideways scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/app/traces");
+  const rows = page.getByTestId("traces.list.row");
+  await expect(rows.first()).toBeVisible();
+  const hs = (await rows.evaluateAll((rs) => rs.slice(0, 10).map((r) => r.getBoundingClientRect().height))).sort((a, b) => a - b);
+  expect(hs[Math.floor(hs.length / 2)], "typical row: three lines").toBeLessThan(100);
+  expect(hs[hs.length - 1], "a gap flag may wrap one extra line, never more").toBeLessThan(130);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});

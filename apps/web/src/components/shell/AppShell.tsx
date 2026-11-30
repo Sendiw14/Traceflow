@@ -21,6 +21,8 @@ export function AppShell({ initialCollapsed, foot, children }: { initialCollapse
   const menuBtn = useRef<HTMLButtonElement>(null);
   const path = usePathname();
   const page = NAV.find((n) => isCurrent(path, n))?.label ?? "TRACEFLOW";
+  // Data pages carry id="results" on their main data region (D-13: few tab stops before the first data control).
+  const dataPage = ["/app", "/app/traces", "/app/services", "/app/map", "/app/analytics"].includes(path) || path.startsWith("/app/services/");
 
   const toggleRail = () => {
     const next = !collapsed;
@@ -35,6 +37,8 @@ export function AppShell({ initialCollapsed, foot, children }: { initialCollapse
   }, [drawer]);
 
   return (
+    <>
+    {dataPage && <a className="skip-link" href="#results">Skip to results</a>}
     <div className={`min-h-dvh lg:grid ${collapsed ? "lg:grid-cols-[64px_minmax(0,1fr)]" : "lg:grid-cols-[232px_minmax(0,1fr)]"}`}>
       <aside className="sticky top-0 flex h-dvh flex-col border-r border-rule bg-paper p-3 max-lg:hidden" data-testid="shell.rail">
         <Link href="/" className={`mb-6 flex items-center gap-2 px-2 py-1 font-bold text-ink no-underline [font-stretch:118%] ${collapsed ? "justify-center px-0" : ""}`}>
@@ -72,5 +76,6 @@ export function AppShell({ initialCollapsed, foot, children }: { initialCollapse
         )}
       </dialog>
     </div>
+    </>
   );
 }

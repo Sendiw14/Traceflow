@@ -83,12 +83,12 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             )
           ) : (
             <div className="grid gap-4">
-              <Panel title="Latency over time" id="al" testId="analytics.series">
+              <div id="results" tabIndex={-1}><Panel title="Latency over time" id="al" testId="analytics.series">
                 <TimeSeriesChart name="analytics-latency" title={`Latency percentiles — ${scopeLabel}`} unit="duration" bucketSeconds={bucket}
                   caption={`SERVER spans · ${bucket >= 3600 ? `${bucket / 3600} h` : `${bucket / 60} min`} buckets · n=${formatCount(n)}`} series={lines} />
                 {prevSeries && !prevSeries.ok && <Notice kind="warn">Previous-period data failed to load: {prevSeries.error.title}.</Notice>}
                 <p className="mt-2 text-xs text-ink-3">{series.data.overall.population.note} Gaps mean no samples or too few for that percentile; nothing is interpolated.</p>
-              </Panel>
+              </Panel></div>
               <Panel title="Error rate over time" id="ae">
                 <TimeSeriesChart name="analytics-errors" title={`Error rate — ${scopeLabel}`} unit="percent" bucketSeconds={bucket} caption="error SERVER spans / SERVER spans"
                   series={[{ id: "err", label: "Error rate", color: "var(--tf-error)", points: errorPoints(series.data.points) }]} />

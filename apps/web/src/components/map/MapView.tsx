@@ -50,7 +50,7 @@ export function MapView({ nodes, edges }: { nodes: S[]; edges: E[] }) {
   const idx = (id: string) => `map-node-${layout.nodes.findIndex((n) => n.id === id)}`;
 
   return (
-    <div data-testid="map.body">
+    <div data-testid="map.body" id="results" tabIndex={-1}>
       {!showGraph && (
         <p role="status" className="mb-3 rounded-md border border-line bg-sunken px-3 py-2 text-sm" data-testid="map.large">
           {nodes.length} services: showing the table first. <button type="button" className="btn ml-2" onClick={() => setShowGraph(true)}>Show graph anyway</button>

@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useMemo, useState } from "react";
+import { Icon } from "@/components/icons/Icon";
 
 export interface Column<T> {
   id: string;
@@ -9,13 +10,17 @@ export interface Column<T> {
   sort?: (row: T) => number | string | bigint;
   align?: "num";
   cell: (row: T) => ReactNode;
+  /** Extra classes for this column's cells (custom phone layouts). */
+  className?: string;
 }
 
 type Dir = "asc" | "desc";
 
 /** Native <table>; sortable headers are buttons with aria-sort. Sorts only the rows passed in. */
-export function SortableTable<T>({ caption, columns, rows, rowKey, testId, rowTestId, initial }: {
+export function SortableTable<T>({ caption, columns, rows, rowKey, testId, rowTestId, initial, layout = "stack", rowClassName, theadClassName }: {
   caption: string; columns: Column<T>[]; rows: T[]; rowKey: (r: T) => string; testId: string; rowTestId: string; initial?: { id: string; dir: Dir };
+  /** "stack": generic label/value rows on phones; "custom": the caller lays rows out with rowClassName and column classes. */
+  layout?: "stack" | "custom"; rowClassName?: string; theadClassName?: string;
 }) {
   const [sort, setSort] = useState<{ id: string; dir: Dir } | null>(initial ?? null);
   const sorted = useMemo(() => {
@@ -31,17 +36,17 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, testId, rowTe
 
   return (
     <div className="overflow-x-auto">
-      <table className="data stack" data-testid={testId}>
-        <caption>{caption}{sort ? " · sorted within loaded rows" : ""}</caption>
-        <thead>
+      <table className={`data ${layout === "stack" ? "stack" : ""}`} data-testid={testId}>
+        <caption>{caption}{sort ? ` · sorted within ${rows.length} loaded rows` : ""}</caption>
+        <thead className={theadClassName}>
           <tr>
             {columns.map((c) => (
               <th key={c.id} scope="col" className={c.align === "num" ? "num" : undefined}
                 aria-sort={sort?.id === c.id ? (sort.dir === "asc" ? "ascending" : "descending") : c.sort ? "none" : undefined}>
                 {c.sort ? (
-                  <button type="button" className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-ink-2"
+                  <button type="button" className="inline-flex cursor-pointer items-center border-0 bg-transparent p-0 font-semibold text-ink-2"
                     onClick={() => setSort((s) => (s?.id === c.id ? { id: c.id, dir: s.dir === "asc" ? "desc" : "asc" } : { id: c.id, dir: "desc" }))}>
-                    {c.header}<span aria-hidden="true">{sort?.id === c.id ? (sort.dir === "asc" ? " ▲" : " ▼") : ""}</span>
+                    {c.header}{sort?.id === c.id && <Icon name="chevron" size={16} className="ml-1 inline-block align-[-3px]" style={{ transform: sort.dir === "asc" ? "rotate(-90deg)" : "rotate(90deg)" }} />}
                   </button>
                 ) : c.header}
               </th>
@@ -50,9 +55,9 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, testId, rowTe
         </thead>
         <tbody>
           {sorted.map((r) => (
-            <tr key={rowKey(r)} data-testid={rowTestId}>
+            <tr key={rowKey(r)} data-testid={rowTestId} className={rowClassName}>
               {columns.map((c) => (
-                <td key={c.id} data-label={c.header} className={c.align === "num" ? "num" : undefined}>{c.cell(r)}</td>
+                <td key={c.id} data-label={c.header} className={`${c.align === "num" ? "num" : ""} ${c.className ?? ""}`}>{c.cell(r)}</td>
               ))}
             </tr>
           ))}

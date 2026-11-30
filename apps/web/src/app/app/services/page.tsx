@@ -33,10 +33,10 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
               </EmptyState>
             )
           ) : (
-            <Panel testId="services.panel">
+            <div id="results" tabIndex={-1}><Panel testId="services.panel">
               <ServicesTable services={r.data.services} caption={`Services with spans in the last ${w.range}`} searchable rangeQuery={rangeQuery} />
               <p className="mt-3 text-xs text-ink-3" data-testid="services.population-note">{r.data.services.find((s) => s.server.population.sample_count > 0)?.server.population.note ?? "Statistics use SERVER spans only."} Percentiles show “n&lt;N” when a service has too few samples (p50 ≥ 1, p95 ≥ 20, p99 ≥ 100).</p>
-            </Panel>
+            </Panel></div>
           )}
         </>
       )}
