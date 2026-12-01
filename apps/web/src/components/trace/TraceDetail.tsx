@@ -41,7 +41,7 @@ export async function TraceDetail({ traceId, spanParam, traceBase, listHref, lis
             <p className="mt-1 text-sm text-ink-2">It may not have arrived yet, may be outside retention, or the ID is wrong.</p>
             <p className="mt-3 flex gap-3"><Link href={listHref} className="btn">Back to {listLabel}</Link></p>
           </div>
-        ) : <ProblemState problem={r.error} />}
+        ) : <ProblemState problem={r.error} signIn={!traceBase.startsWith("/demo")} />}
       </div>
     );
   }

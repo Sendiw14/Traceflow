@@ -51,7 +51,8 @@ export function EmptyState({ state, title, children }: { state: "empty-nodata" |
   );
 }
 
-export function ProblemState({ problem, resetHref, compact }: { problem: ApiProblem; resetHref?: string; compact?: boolean }) {
+/** `signIn={false}` on public demo pages: they never link to /login (T-22), whatever the error. */
+export function ProblemState({ problem, resetHref, compact, signIn = true }: { problem: ApiProblem; resetHref?: string; compact?: boolean; signIn?: boolean }) {
   const copy = problemCopy(problem.code);
   return (
     <div role="alert" className={`rounded-md border border-error bg-[var(--tf-error-tint)] ${compact ? "p-3" : "p-6"}`} data-state="error" data-testid="state.error" data-code={problem.code}>
@@ -63,7 +64,7 @@ export function ProblemState({ problem, resetHref, compact }: { problem: ApiProb
       ))}
       {problem.retryAfter ? <p className="mt-1 text-sm text-ink-2">Retry after {problem.retryAfter} s.</p> : null}
       <div className="mt-3 flex gap-3">
-        {copy.kind === "link" && resetHref ? <Link href={resetHref} className="btn">Reset view</Link> : copy.kind === "session" ? <a href="/login" className="btn">Sign in</a> : <RetryButton />}
+        {copy.kind === "link" && resetHref ? <Link href={resetHref} className="btn">Reset view</Link> : copy.kind === "session" && signIn ? <a href="/login" className="btn">Sign in</a> : <RetryButton />}
       </div>
     </div>
   );

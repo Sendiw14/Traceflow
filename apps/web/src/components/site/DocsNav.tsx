@@ -10,7 +10,7 @@ function Links({ path }: { path: string }) {
       {DOCS_PAGES.map((p) => (
         <li key={p.href}>
           <Link href={p.href} aria-current={path === p.href ? "page" : undefined}
-            className={`block rounded-md px-3 py-2 no-underline ${path === p.href ? "bg-signal-tint font-semibold text-signal-strong" : "text-ink-2 hover:bg-sunken"}`}>
+            className={`block rounded-[6px] px-3 py-2 no-underline ${path === p.href ? "bg-wash font-semibold text-ink shadow-[inset_3px_0_0_var(--tf-ink)]" : "text-ink-2 hover:bg-bench"}`}>
             {p.label}
           </Link>
         </li>
@@ -28,7 +28,7 @@ export function DocsNav() {
   return (
     <>
       <nav aria-label="Documentation" data-testid="docs.nav" className="hidden md:block"><Links path={path} /></nav>
-      <details className="rounded-lg border border-line bg-paper p-3 md:hidden" data-testid="docs.nav-details">
+      <details className="border-y border-rule py-2 md:hidden" data-testid="docs.nav-details">
         <summary className="cursor-pointer font-medium">Docs menu</summary>
         <nav aria-label="Documentation" data-testid="docs.nav-mobile" className="mt-2"><Links path={path} /></nav>
       </details>
