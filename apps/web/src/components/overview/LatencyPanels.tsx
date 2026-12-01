@@ -6,8 +6,8 @@ import type { Window } from "@/lib/time/window";
 import { AlignedCharts } from "./AlignedCharts";
 
 /** Latency, error-rate and throughput from one server-latency series, aligned on one time axis with a shared cursor (shared by /app and /demo). */
-export function LatencyPanels({ series, w }: { series: Result<Schemas["LatencySeries"]>; w: Window }) {
-  if (!series.ok) return <div className="mt-6"><ProblemState problem={series.error} compact /></div>;
+export function LatencyPanels({ series, w, demo = false }: { series: Result<Schemas["LatencySeries"]>; w: Window; demo?: boolean }) {
+  if (!series.ok) return <div className="mt-6"><ProblemState problem={series.error} compact signIn={!demo} /></div>;
   const b = `${w.bucketSeconds} s buckets`;
   return (
     <div className="mt-6">
