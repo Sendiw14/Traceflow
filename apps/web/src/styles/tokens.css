@@ -1,0 +1,115 @@
+/*
+ * Solid Time design tokens (redesign spec §6, §7.1). The ONLY place raw colour values live in src/
+ * (styles/tokens.test.ts enforces it and checks these values against docs/design/tools/contrast.py).
+ * Mapped into Tailwind with @theme inline in app/globals.css.
+ */
+:root {
+  /* Colour: one job each (spec §5.2 law 2). */
+  --tf-paper: #FFFFFF;      /* page background */
+  --tf-bench: #F1F2F6;      /* work surfaces, wells */
+  --tf-rule: #D8DAE5;       /* decorative dividers only, never a control's only boundary */
+  --tf-edge: #74788F;       /* control borders, axes */
+  --tf-ink: #171A45;        /* primary text, structure, focus ring */
+  --tf-ink-2: #3B3F6B;      /* secondary text */
+  --tf-ink-3: #565B80;      /* quiet text */
+  --tf-tape: #FFD21F;       /* playhead tag, primary fill: never text on white, never the only cue */
+  --tf-wash: #FFF1B8;       /* selection and hover wash */
+  --tf-fault: #B8201E;      /* error only */
+  --tf-fault-wash: #FCEAE9; /* error surfaces */
+  --tf-ok: #0A6641;         /* explicit ok status and successful action only */
+
+  /* Service colours, slot = FNV-1a(name) % 6 (lib/service-color.ts). The name is always shown as text. */
+  --tf-svc-0: #7445CE;      /* violet */
+  --tf-svc-1: #4F6473;      /* steel */
+  --tf-svc-2: #6E2B58;      /* plum (orders) */
+  --tf-svc-3: #2A5CDA;      /* cobalt (gateway) */
+  --tf-svc-4: #3A2A8C;      /* indigo */
+  --tf-svc-5: #00756E;      /* teal (inventory) */
+
+  /* Space: 4 px base. */
+  --tf-space-1: 4px;
+  --tf-space-2: 8px;
+  --tf-space-3: 12px;
+  --tf-space-4: 16px;
+  --tf-space-6: 24px;
+  --tf-space-8: 32px;
+  --tf-space-12: 48px;
+  --tf-space-16: 64px;
+  --tf-space-24: 96px;
+  --tf-space-32: 128px;
+  --tf-space-40: 160px;
+
+  /* Radius by role. */
+  --tf-radius-bar: 2px;     /* bars, tags */
+  --tf-radius-control: 6px; /* controls */
+  --tf-radius-overlay: 10px;/* overlays */
+
+  /* Elevation: one overlay shadow, with a rule border. */
+  --tf-shadow-overlay: 0 8px 32px rgb(23 26 69 / 0.14);
+
+  /* Layers. */
+  --tf-z-sticky: 10;
+  --tf-z-drawer: 30;
+  --tf-z-dialog: 40;
+  --tf-z-popover: 50;
+  --tf-z-toast: 60;
+
+  /* Motion (spec §7.1). */
+  --tf-dur-quick: 150ms;
+  --tf-dur-hover: 180ms;
+  --tf-dur-move: 240ms;
+  --tf-dur-panel: 260ms;
+  --tf-dur-turn: 450ms;
+  --tf-dur-intro: 900ms;
+  --tf-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --tf-ease-both: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Type families: set by next/font/local in app/layout.tsx (--tf-font-archivo, --tf-font-atkinson-mono). */
+  --tf-font-sans: var(--tf-font-archivo), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --tf-font-mono: var(--tf-font-atkinson-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --tf-width-wide: 118;     /* public display type (112 to 125) */
+  --tf-width-normal: 100;   /* reading and controls */
+  --tf-width-narrow: 87.5;  /* dense tables, waterfall labels */
+
+  /*
+   * LEGACY ALIASES: the pre-redesign token names, pointed at the Solid Time values so pages that are not rebuilt
+   * yet keep working under the new laws (no amber, no blue links, red only for errors). Delete each alias once no
+   * component uses it; all must be gone by R8 (spec §22, AC-01).
+   */
+  --tf-canvas: var(--tf-paper);
+  --tf-sunken: var(--tf-bench);
+  --tf-ink-disabled: var(--tf-edge);
+  --tf-signal: var(--tf-ink);
+  --tf-signal-strong: var(--tf-ink);
+  --tf-signal-tint: var(--tf-wash);
+  --tf-violet: var(--tf-ink-2);
+  --tf-violet-strong: var(--tf-ink);
+  --tf-violet-tint: var(--tf-bench);
+  --tf-success: var(--tf-ok);
+  --tf-success-fill: var(--tf-ok);
+  --tf-success-tint: var(--tf-bench);
+  --tf-warning-text: var(--tf-ink);
+  --tf-warning-fill: var(--tf-ink);
+  --tf-warning-tint: var(--tf-bench);
+  --tf-error: var(--tf-fault);
+  --tf-error-fill: var(--tf-fault);
+  --tf-error-tint: var(--tf-fault-wash);
+  --tf-border: var(--tf-rule);
+  --tf-control-border: var(--tf-edge);
+  --tf-grid: var(--tf-rule);
+  --tf-focus: var(--tf-ink);
+  --tf-radius-sm: var(--tf-radius-bar);
+  --tf-radius-md: var(--tf-radius-control);
+  --tf-radius-lg: var(--tf-radius-overlay);
+  --tf-font-ui: var(--tf-font-sans);
+  --tf-font-display: var(--tf-font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

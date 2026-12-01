@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DOCS_PAGES } from "./docs-pages";
+import { TocPlayhead } from "./TocPlayhead";
+import { Icon } from "@/components/icons/Icon";
 
 export interface TocItem { id: string; title: string }
 
@@ -12,20 +14,20 @@ export function DocArticle({ path, title, lead, toc, children }: { path: string;
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_200px]">
       <article className="min-w-0 max-w-3xl" data-testid="docs.article">
-        <h1 className="font-serif text-4xl tracking-tight">{title}</h1>
-        <p className="mt-3 text-lg text-ink-2">{lead}</p>
-        <details className="mt-4 rounded-md border border-line p-3 lg:hidden"><summary className="cursor-pointer text-sm font-medium">On this page</summary>
+        <h1 className="m-0 text-[clamp(1.75rem,3.2vw,2.5rem)] font-bold leading-tight [font-stretch:110%] [text-wrap:balance]">{title}</h1>
+        <p className="mt-3 max-w-[72ch] text-lg leading-relaxed text-ink-2">{lead}</p>
+        <details className="mt-4 border-y border-rule py-2 lg:hidden"><summary className="cursor-pointer text-sm font-medium">On this page</summary>
           <TocList toc={toc} /></details>
-        <div className="docs-prose mt-6">{children}</div>
-        <nav aria-label="Previous and next" className="mt-12 flex justify-between gap-4 border-t border-line pt-4 text-sm" data-testid="docs.prevnext">
-          {prev ? <Link href={prev.href}>← {prev.label}</Link> : <span />}
-          {next ? <Link href={next.href}>{next.label} →</Link> : <span />}
+        <div className="docs-prose mt-6 text-[1.0625rem] leading-relaxed">{children}</div>
+        <nav aria-label="Previous and next" className="mt-12 flex justify-between gap-4 border-t-2 border-ink pt-4" data-testid="docs.prevnext">
+          {prev ? <Link href={prev.href} className="inline-flex items-center gap-1"><Icon name="previous" size={16} />{prev.label}</Link> : <span />}
+          {next ? <Link href={next.href} className="inline-flex items-center gap-1">{next.label}<Icon name="next" size={16} /></Link> : <span />}
         </nav>
       </article>
       <aside className="hidden lg:block">
         <nav aria-label="On this page" data-testid="docs.toc" className="sticky top-6 text-sm">
-          <p className="mb-2 font-medium">On this page</p>
-          <TocList toc={toc} />
+          <p className="m-0 mb-2 font-semibold">On this page</p>
+          <TocPlayhead toc={toc} />
         </nav>
       </aside>
     </div>
@@ -37,13 +39,12 @@ function TocList({ toc }: { toc: TocItem[] }) {
 }
 
 export function H2({ id, children }: { id: string; children: ReactNode }) {
-  return <h2 id={id} className="mt-10 scroll-mt-6 text-2xl font-semibold">{children}</h2>;
+  return <h2 id={id} className="mt-12 scroll-mt-6 text-2xl font-bold [font-stretch:108%]">{children}</h2>;
 }
 export function Callout({ kind = "info", title, children }: { kind?: "info" | "warn"; title: string; children: ReactNode }) {
-  const style = kind === "warn" ? "border-[var(--tf-warning-fill)] bg-[var(--tf-warning-tint)]" : "border-line bg-sunken";
   return (
-    <div role="note" className={`my-4 rounded-md border px-4 py-3 text-sm ${style}`}>
-      <p className="m-0 font-semibold"><span aria-hidden="true">{kind === "warn" ? "⚠ " : "ℹ "}</span>{title}</p>
+    <div role="note" className={`my-5 border-l-4 bg-bench px-4 py-3 text-base ${kind === "warn" ? "border-ink" : "border-edge"}`}>
+      <p className="m-0 flex items-center gap-2 font-semibold"><Icon name={kind === "warn" ? "warning" : "info"} size={16} />{title}</p>
       <div className="mt-1 text-ink-2">{children}</div>
     </div>
   );

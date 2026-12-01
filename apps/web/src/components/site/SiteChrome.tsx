@@ -1,17 +1,8 @@
 import Link from "next/link";
+import { Mark } from "@/components/brand/Mark";
 
 export const GITHUB = "https://github.com/Sendiw14/Traceflow";
 export const LICENSE_URL = `${GITHUB}/blob/main/LICENSE`;
-
-/** Signal-path mark (identity.md §4): one path entering from the left, forking into two branches, one ending in a junction dot. */
-export function Mark({ size = 24 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M2 12H8M8 12L14 6H20M8 12L14 18H20" stroke="var(--tf-ink)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="20" cy="6" r="2" fill="var(--tf-signal)" />
-    </svg>
-  );
-}
 
 export function Wordmark() {
   return (

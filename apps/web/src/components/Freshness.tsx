@@ -10,8 +10,11 @@ export function Freshness({ updated, lastSpan, intervalSeconds = 5, polling = tr
   const [auto, setAuto] = useState(false);
   const [hidden, setHidden] = useState(false);
 
-  const refresh = useCallback(() => {
-    if (!pending) start(() => router.refresh()); // never overlap refreshes
+  const refresh = useCallback((automatic = false) => {
+    if (pending) return; // never overlap refreshes
+    // Tell lists whether this refresh was asked for: rows from an automatic refresh wait behind "N new traces" (M-10).
+    window.dispatchEvent(new CustomEvent("tf:refresh", { detail: { automatic } }));
+    start(() => router.refresh());
   }, [router, pending]);
 
   useEffect(() => {
@@ -23,14 +26,14 @@ export function Freshness({ updated, lastSpan, intervalSeconds = 5, polling = tr
 
   useEffect(() => {
     if (!auto || hidden) return;
-    const id = setInterval(refresh, intervalSeconds * 1000);
+    const id = setInterval(() => refresh(true), intervalSeconds * 1000);
     return () => clearInterval(id);
   }, [auto, hidden, intervalSeconds, refresh]);
 
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm text-ink-3" data-testid="freshness">
       <span>Updated {updated} UTC{lastSpan ? ` · last span received ${lastSpan} UTC` : " · no spans received yet"}</span>
-      <button type="button" className="btn" onClick={refresh} disabled={pending}>{pending ? "Refreshing…" : "Refresh"}</button>
+      <button type="button" className="btn" onClick={() => refresh(false)} disabled={pending}>{pending ? "Refreshing…" : "Refresh"}</button>
       {polling && (
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />

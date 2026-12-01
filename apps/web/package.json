@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:states": "playwright test -c playwright.fixture.config.ts",
+    "proto:turn": "vite --config prototypes/turn/vite.config.mjs",
     "gen:api": "openapi-typescript ../../api/openapi.yaml -o src/lib/api/generated/schema.d.ts"
   },
   "dependencies": {

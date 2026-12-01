@@ -41,7 +41,7 @@ export async function TraceDetail({ traceId, spanParam, traceBase, listHref, lis
             <p className="mt-1 text-sm text-ink-2">It may not have arrived yet, may be outside retention, or the ID is wrong.</p>
             <p className="mt-3 flex gap-3"><Link href={listHref} className="btn">Back to {listLabel}</Link></p>
           </div>
-        ) : <ProblemState problem={r.error} />}
+        ) : <ProblemState problem={r.error} signIn={!traceBase.startsWith("/demo")} />}
       </div>
     );
   }
@@ -58,18 +58,18 @@ export async function TraceDetail({ traceId, spanParam, traceBase, listHref, lis
       <nav aria-label="Breadcrumb" className="mb-2 text-sm text-ink-3">
         <Link href={listHref}>{listLabel}</Link> <span aria-hidden="true">/</span> <span aria-current="page" className="mono">{traceId.slice(0, 8)}</span>
       </nav>
-      <PageHeader title={sum.root ? `${sum.root.service_name}: ${sum.root.name}` : "Trace (root not received)"} testId="trace.header">
+      <PageHeader title={sum.root ? <><bdi>{sum.root.service_name}</bdi>: <bdi>{sum.root.name}</bdi></> : "Trace (root not received)"} testId="trace.header">
         <Freshness updated={formatClock(t.freshness.generated_at)} lastSpan={t.freshness.last_span_received_at ? formatClock(t.freshness.last_span_received_at) : null} polling={false} />
       </PageHeader>
 
-      <dl className="mb-4 grid grid-cols-2 gap-x-6 gap-y-2 rounded-lg border border-line bg-paper p-4 text-sm md:grid-cols-4" data-testid="trace.summary">
-        <div className="col-span-2"><dt className="text-ink-3">Trace ID</dt><dd className="m-0 break-all"><span className="mono" data-testid="trace.id">{traceId}</span> <CopyButton value={traceId} label="trace ID" testId="trace.copy-id" /></dd></div>
-        <div><dt className="text-ink-3">Start</dt><dd className="m-0">{formatTimestampUTC(sum.start_unix_nano)}</dd></div>
-        <div><dt className="text-ink-3">End</dt><dd className="m-0">{endNs !== null ? formatTimestampUTC(endNs) : "—"}</dd></div>
-        <div><dt className="text-ink-3">Duration ({sum.duration.basis === "root_span" ? "root span" : "estimate"})</dt><dd className="m-0" data-testid="trace.duration">{traceDuration(sum)}</dd></div>
-        <div><dt className="text-ink-3">Status</dt><dd className="m-0">{sum.error_span_count > 0 ? <Badge tone="error">Error · {sum.error_span_count} span{sum.error_span_count === 1 ? "" : "s"}</Badge> : <Badge tone="neutral">No error spans</Badge>}</dd></div>
-        <div><dt className="text-ink-3">Spans</dt><dd className="m-0">{formatCount(sum.span_count)}</dd></div>
-        <div><dt className="text-ink-3">Services</dt><dd className="m-0">{sum.service_names.join(", ")}{sum.service_count > sum.service_names.length ? ` +${sum.service_count - sum.service_names.length}` : ""}</dd></div>
+      <dl className="mb-4 flex flex-wrap gap-x-8 gap-y-3 border-y border-rule py-3 text-sm" data-testid="trace.summary">
+        <div className="min-w-0 basis-full"><dt className="text-xs text-ink-3">Trace ID</dt><dd className="m-0 flex flex-wrap items-center gap-2"><span className="mono break-all" data-testid="trace.id">{traceId}</span><CopyButton value={traceId} label="trace ID" testId="trace.copy-id" /></dd></div>
+        <div><dt className="text-xs text-ink-3">Duration ({sum.duration.basis === "root_span" ? "root span" : "estimate"})</dt><dd className="m-0 text-xl font-bold [font-stretch:108%]" data-testid="trace.duration">{traceDuration(sum)}</dd></div>
+        <div><dt className="text-xs text-ink-3">Status</dt><dd className="m-0 pt-1">{sum.error_span_count > 0 ? <Badge tone="error">Error · {sum.error_span_count} span{sum.error_span_count === 1 ? "" : "s"}</Badge> : <Badge tone="neutral">No error spans</Badge>}</dd></div>
+        <div><dt className="text-xs text-ink-3">Spans</dt><dd className="m-0 pt-1">{formatCount(sum.span_count)}</dd></div>
+        <div><dt className="text-xs text-ink-3">Start (UTC)</dt><dd className="m-0 pt-1">{formatTimestampUTC(sum.start_unix_nano)}</dd></div>
+        <div><dt className="text-xs text-ink-3">End (UTC)</dt><dd className="m-0 pt-1">{endNs !== null ? formatTimestampUTC(endNs) : "—"}</dd></div>
+        <div className="min-w-0"><dt className="text-xs text-ink-3">Services</dt><dd className="m-0 pt-1 [overflow-wrap:anywhere]">{sum.service_names.map((n, i) => <span key={n}>{i > 0 && ", "}<bdi>{n}</bdi></span>)}{sum.service_count > sum.service_names.length ? ` +${sum.service_count - sum.service_names.length}` : ""}</dd></div>
       </dl>
 
       <div data-testid="trace.notices" className="mb-3">
@@ -80,7 +80,7 @@ export async function TraceDetail({ traceId, spanParam, traceBase, listHref, lis
         {c.has_clock_skew && <Notice kind="warn" testId="trace.notice.clock-skew">Clock skew detected: some spans have negative durations and are excluded from the time axis.</Notice>}
         {sum.duration.basis === "observed_range_estimate" && <Notice testId="trace.notice.estimate">Duration is an estimate from the observed span range (≈).</Notice>}
         {recent && <Notice testId="trace.notice.late">Spans were received in the last minute; this trace may still change. It refreshes automatically while this tab is visible.</Notice>}
-        <p className="my-2 text-xs text-ink-3">Observed spans; sampling not reconstructed. Last span received for this trace: {c.last_received_at ? formatDateTime(c.last_received_at) : "unknown"}.</p>
+        <p className="my-2 text-sm text-ink-3">Observed spans; sampling not reconstructed. Last span received for this trace: {c.last_received_at ? formatDateTime(c.last_received_at) : "unknown"}.</p>
       </div>
 
       <TraceView key={traceId} traceBase={traceBase} traceId={traceId} spans={t.spans} resources={t.resources} scopes={t.scopes} detail={t.detail} initialSpan={initialSpan}

@@ -11,6 +11,7 @@
 | T-08/T-09 | Decompression bomb / overload | OTLP-07/08/10 handler tests | PASS | 2026-11-22 |
 | T-14 | DB least privilege | roles_integration_test.go (42501 on DDL; auth role isolated) | PASS | 2026-11-25 |
 | T-15 | Demo/private isolation | profile gating proxy + layouts + actions; bypass headers ineffective | PASS (config); deployed isolation NOT TESTED | 2026-11-24 |
+| T-21 | Content Security Policy (redesign R1b) | `lib/csp.test.ts` (exact production policy, no eval/inline, dev allowances stay out); `e2e/security.spec.ts`: per-request nonce on every document in all profiles incl. gated 404s, every `<script>` carries it, 12 pages hydrate with zero violations, injected nonce-less `<script>` and `onerror` handler blocked; `e2e/profiles.spec.ts` gated 404 identical after removing the nonce | PASS (local, Chromium); through Caddy NOT TESTED; independent review pending | 2026-11-29 |
 | T-17 | Supply chain | gitleaks history; Trivy fail-gate on our images + lockfiles; CycloneDX SBOM | PASS (CI 45494165929) | 2026-11-25 |
 
 ## Third-party image findings (report-only, decision needed before release)
@@ -20,4 +21,4 @@
 | otel/opentelemetry-collector-contrib:0.165.0 | 1 HIGH | collector binary | upgrade with next Collector release after config re-validation |
 
 ## Not yet done
-Independent (human) security review of docs/security and the auth implementation; penetration test of a deployed operator-prod; rate limiting on auth routes; CSP header.
+Independent (human) security review of docs/security and the auth implementation; penetration test of a deployed operator-prod; rate limiting on auth routes; independent review of the CSP (added in redesign R1b).

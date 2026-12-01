@@ -2,17 +2,28 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Icon } from "@/components/icons/Icon";
 import { SortableTable, type Column } from "@/components/SortableTable";
-import { Badge } from "@/components/ui";
+import { Badge, Notice } from "@/components/ui";
 import { formatCount } from "@/lib/format";
 import type { Schemas } from "@/lib/server/data";
-import { barGeometry, buildTree, computeAxis, errorSpanIds, flatten, ORPHAN_GROUP, parentIds, type Axis, type Node, type SpanT } from "@/lib/trace-tree";
+import { buildTree, computeAxis, errorSpanIds, flatten, ORPHAN_GROUP, parentIds, type Axis, type SpanT } from "@/lib/trace-tree";
 import { formatDuration } from "@/lib/time/nanos";
+import { FULL, windowNs, type Win } from "@/lib/trace-zoom";
+import { useMedia } from "@/lib/use-media";
+import { OverviewStrip } from "./OverviewStrip";
 import { SpanInspector } from "./SpanInspector";
+import { TraceRows } from "./TraceRows";
 
 type View = "waterfall" | "tree" | "table";
 const LARGE = 5000;
 
+/**
+ * Trace views (redesign spec §12.9): waterfall, tree and table of the same spans; overview strip with a local
+ * time window; playhead at the selected span. Selecting a visible row never moves the axis, scroll or row order;
+ * explicit jumps ("Next error span", `span=` links) may bring their row into view. Inspector: side column from
+ * 1320 px, below the views from 768 px, a bottom sheet under 768 px.
+ */
 export function TraceView({ traceBase, traceId, spans, resources, scopes, detail, initialSpan, generatedAt, lastReceivedAt }: {
   traceBase: string; traceId: string; spans: SpanT[]; resources: Schemas["Resource"][]; scopes: Schemas["InstrumentationScope"][];
   detail: "full" | "lite"; initialSpan: string | null; generatedAt: string; lastReceivedAt: string | null;
@@ -22,12 +33,13 @@ export function TraceView({ traceBase, traceId, spans, resources, scopes, detail
   const roots = useMemo(() => buildTree(spans), [spans]);
   const byId = useMemo(() => new Map(spans.map((s) => [s.span_id, s])), [spans]);
   const large = spans.length > LARGE;
+  const phone = useMedia("(max-width: 767px)");
+  const wide = useMedia("(min-width: 1320px)");
 
   const [view, setView] = useState<View>(large ? "tree" : "waterfall");
   const [expanded, setExpanded] = useState<Set<string>>(() => {
     const base = large ? new Set<string>() : parentIds(roots);
-    // Deep link: make the selected span visible.
-    let cur = initialSpan ? byId.get(initialSpan) : undefined;
+    let cur = initialSpan ? byId.get(initialSpan) : undefined; // deep link: make the selected span visible
     while (cur?.parent_span_id) { base.add(cur.parent_span_id); cur = byId.get(cur.parent_span_id); }
     if (initialSpan && byId.get(initialSpan) && !byId.get(initialSpan)!.parent_present) base.add(ORPHAN_GROUP);
     return base;
@@ -35,15 +47,19 @@ export function TraceView({ traceBase, traceId, spans, resources, scopes, detail
   const [selected, setSelected] = useState<string | null>(initialSpan && byId.has(initialSpan) ? initialSpan : null);
   const [focusId, setFocusId] = useState<string | null>(selected);
   const [frozen, setFrozen] = useState<Axis | null>(null);
+  const [win, setWin] = useState<Win>(FULL);
+  const [sheet, setSheet] = useState(false);
   const pendingFocus = useRef<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDialogElement>(null);
 
   const rows = useMemo(() => flatten(roots, expanded), [roots, expanded]);
   const axis = frozen ?? computeAxis(spans);
+  const winNs = windowNs(axis, win);
   const errors = useMemo(() => errorSpanIds(spans), [spans]);
   const tabStop = rows.some((r) => r.node.id === focusId) ? focusId : rows[0]?.node.id ?? null;
 
-  // Late-arrival handling: show how many spans arrived since the previous render of this trace.
+  // Late arrivals: say how many spans arrived since the previous render of this trace.
   const [prevCount, setPrevCount] = useState(spans.length);
   const [added, setAdded] = useState(0);
   if (prevCount !== spans.length) { setAdded(spans.length - prevCount); setPrevCount(spans.length); }
@@ -62,16 +78,22 @@ export function TraceView({ traceBase, traceId, spans, resources, scopes, detail
     listRef.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)?.focus();
   });
 
+  useEffect(() => {
+    const d = sheetRef.current;
+    if (!d) return;
+    if (sheet && phone && selected && !d.open) d.showModal();
+    if ((!sheet || !phone || !selected) && d.open) d.close();
+  }, [sheet, phone, selected]);
+
   const select = useCallback((id: string | null) => {
     setSelected(id);
-    setFrozen(id === null ? null : (a) => a ?? computeAxis(spans)); // axis never rescales while a span is selected
+    setFrozen(id === null ? null : (a) => a ?? computeAxis(spans)); // the axis never rescales while a span is selected
     const u = new URL(window.location.href);
     if (id && id !== ORPHAN_GROUP) u.searchParams.set("span", id); else u.searchParams.delete("span");
     window.history.replaceState(null, "", u);
   }, [spans]);
 
   const moveFocus = (id: string | null) => { if (id) { pendingFocus.current = id; setFocusId(id); } };
-
   const toggle = (id: string, open: boolean) => setExpanded((e) => { const c = new Set(e); if (open) c.add(id); else c.delete(id); return c; });
 
   const onKey = (e: React.KeyboardEvent, idx: number) => {
@@ -99,6 +121,12 @@ export function TraceView({ traceBase, traceId, spans, resources, scopes, detail
     e.preventDefault();
   };
 
+  const onRow = (i: number) => {
+    const r = rows[i]!;
+    moveFocus(r.node.id);
+    if (r.node.span) { select(r.node.id); if (phone) setSheet(true); } else toggle(r.node.id, !r.expanded);
+  };
+
   const jumpError = () => {
     if (errors.length === 0) return;
     const i = selected ? errors.indexOf(selected) : -1;
@@ -108,18 +136,24 @@ export function TraceView({ traceBase, traceId, spans, resources, scopes, detail
     while (cur?.parent_span_id) { open.add(cur.parent_span_id); cur = byId.get(cur.parent_span_id); }
     if (!byId.get(next)!.parent_present) open.add(ORPHAN_GROUP);
     setExpanded(open);
-    select(next);
+    select(next); // on phones the sheet stays closed so repeated use is not interrupted
     if (view === "table") return;
     moveFocus(next);
   };
 
+  const closeSheet = () => { setSheet(false); if (selected) moveFocus(selected); };
   const selSpan = selected ? byId.get(selected) ?? null : null;
   const fullSpan = detail === "full" ? selSpan : null;
-  const ticks = [0, 0.25, 0.5, 0.75, 1];
-  const rangeNs = axis.end - axis.start;
+  const outside = selSpan && BigInt(selSpan.duration_nano) >= 0n && (BigInt(selSpan.end_unix_nano) < winNs.start || BigInt(selSpan.start_unix_nano) > winNs.end);
+  const showSpan = () => {
+    if (!selSpan) return;
+    const range = Number(axis.end - axis.start) || 1, w = win.to - win.from;
+    const c = (Number(BigInt(selSpan.start_unix_nano) - axis.start) + Number(BigInt(selSpan.duration_nano)) / 2) / range;
+    setWin({ from: Math.max(0, Math.min(1 - w, c - w / 2)), to: Math.max(w, Math.min(1, c + w / 2)) });
+  };
 
   const tableCols: Column<SpanT>[] = [
-    { id: "name", header: "Span", sort: (s) => s.name, cell: (s) => <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-left text-signal-strong underline" onClick={() => select(s.span_id)} aria-label={`Inspect span ${s.name}`}>{s.name}</button> },
+    { id: "name", header: "Span", sort: (s) => s.name, cell: (s) => <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-left text-ink underline" onClick={() => { select(s.span_id); if (phone) setSheet(true); }} aria-label={`Inspect span ${s.name}`}>{s.name}</button> },
     { id: "svc", header: "Service", sort: (s) => s.service_name, cell: (s) => s.service_name },
     { id: "kind", header: "Kind", sort: (s) => s.kind, cell: (s) => s.kind },
     { id: "start", header: "Start offset", align: "num", sort: (s) => BigInt(s.start_unix_nano), cell: (s) => formatDuration(BigInt(s.start_unix_nano) - axis.start) },
@@ -127,11 +161,18 @@ export function TraceView({ traceBase, traceId, spans, resources, scopes, detail
     { id: "status", header: "Status", sort: (s) => s.status.code, cell: (s) => (s.status.code === "error" ? <Badge tone="error">error</Badge> : s.status.code) },
   ];
 
+  const inspector = (
+    <SpanInspector traceBase={traceBase} traceId={traceId} selected={selected} liteSpan={selSpan} fullSpan={fullSpan} resources={resources} scopes={scopes}
+      onClose={() => { if (phone && sheet) { closeSheet(); return; } const s = selected; select(null); moveFocus(s); }} />
+  );
+
   return (
     <div data-testid="trace.body">
       {added > 0 && <p role="status" className="mb-2 text-sm text-ink-2" data-testid="trace.updated">Trace updated · +{added} span{added === 1 ? "" : "s"}</p>}
       {detail === "lite" && <p className="mb-2 text-sm text-ink-3" data-testid="trace.lite-note">Large trace ({formatCount(spans.length)} spans): span details load when you select a span.</p>}
-      {large && <p role="status" className="mb-2 rounded-md border border-line bg-sunken px-3 py-2 text-sm" data-testid="trace.large">⚠ Large trace ({formatCount(spans.length)} spans). Showing the tree collapsed; expand nodes to explore.</p>}
+      {large && <Notice testId="trace.large">Large trace ({formatCount(spans.length)} spans). The tree opens collapsed; expand nodes to explore.</Notice>}
+
+      {view !== "table" && <OverviewStrip rows={rows} axis={axis} win={win} onWin={setWin} />}
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div role="group" aria-label="Trace view" className="flex gap-1">
@@ -139,78 +180,36 @@ export function TraceView({ traceBase, traceId, spans, resources, scopes, detail
             <button key={v} type="button" className="btn" aria-pressed={view === v} onClick={() => setView(v)} data-testid={`trace.view.${v}`}>{v[0]!.toUpperCase() + v.slice(1)}</button>
           ))}
         </div>
-        <button type="button" className="btn" onClick={jumpError} disabled={errors.length === 0} data-testid="trace.next-error">
-          {errors.length === 0 ? "No error spans" : `Next error span (${errors.length})`}
+        <button type="button" className="btn inline-flex items-center gap-1" onClick={jumpError} disabled={errors.length === 0} data-testid="trace.next-error">
+          {errors.length > 0 && <Icon name="error" size={16} className="text-fault" />}{errors.length === 0 ? "No error spans" : `Next error span (${errors.length})`}
         </button>
         {view !== "table" && (
           <>
-            <button type="button" className="btn" onClick={() => setExpanded(parentIds(roots))}>Expand all</button>
-            <button type="button" className="btn" onClick={() => setExpanded(new Set())}>Collapse all</button>
+            <button type="button" className="btn inline-flex items-center gap-1" onClick={() => setExpanded(parentIds(roots))}><Icon name="expand-all" size={16} />Expand all</button>
+            <button type="button" className="btn inline-flex items-center gap-1" onClick={() => setExpanded(new Set())}><Icon name="collapse-all" size={16} />Collapse all</button>
           </>
         )}
+        {outside && <button type="button" className="btn" onClick={showSpan} data-testid="trace.show-span">Show this span</button>}
+        {selected && !phone && !wide && <button type="button" className="btn" onClick={() => document.getElementById("inspector-h")?.focus()}>Go to span details</button>}
+        {selected && phone && <button type="button" className="btn btn-primary" onClick={() => setSheet(true)}>Details</button>}
       </div>
 
       <div className="grid gap-4 min-[1320px]:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="min-w-0 rounded-lg border border-line bg-paper p-2">
+        <div className="min-w-0">
           {view === "table" ? (
             <SortableTable caption="Spans" columns={tableCols} rows={spans} rowKey={(s) => s.span_id} testId="trace.table" rowTestId="trace.table.row" />
           ) : (
-            <div className="overflow-x-auto">
-              <div className={view === "waterfall" ? "min-w-[640px]" : ""}>
-                {view === "waterfall" && (
-                  <div className="grid grid-cols-[minmax(200px,38%)_1fr_84px] border-b border-line pb-1 text-xs text-ink-3" aria-hidden="true">
-                    <span>Span</span>
-                    <span className="relative h-4">
-                      {ticks.map((t) => (
-                        <span key={t} className="absolute top-0 whitespace-nowrap" style={{ left: `${t * 100}%`, transform: t === 1 ? "translateX(-100%)" : t === 0 ? "none" : "translateX(-50%)" }}>
-                          {formatDuration((rangeNs * BigInt(Math.round(t * 1000))) / 1000n)}
-                        </span>
-                      ))}
-                    </span>
-                    <span className="text-right">Duration</span>
-                  </div>
-                )}
-                <div ref={listRef} role="tree" aria-label={`Spans of trace ${traceId}`} data-testid={view === "waterfall" ? "trace.waterfall" : "trace.tree"}>
-                  {rows.map((r, i) => {
-                    const n: Node = r.node;
-                    const s = n.span;
-                    const isSel = selected === n.id;
-                    const err = s?.status.code === "error";
-                    const geo = s ? barGeometry(s, axis) : null;
-                    return (
-                      <div key={n.id} role="treeitem" aria-level={r.depth} aria-selected={isSel} aria-expanded={r.hasChildren ? r.expanded : undefined}
-                        tabIndex={tabStop === n.id ? 0 : -1} data-id={n.id} data-testid={view === "waterfall" ? "trace.waterfall.row" : "trace.tree.node"} data-error={err ? "true" : undefined}
-                        onKeyDown={(e) => onKey(e, i)} onClick={() => { moveFocus(n.id); if (s) select(n.id); else toggle(n.id, !r.expanded); }}
-                        className={`grid cursor-pointer items-center rounded-sm py-1 ${view === "waterfall" ? "grid-cols-[minmax(200px,38%)_1fr_84px]" : "grid-cols-[minmax(0,1fr)_auto]"} ${isSel ? "bg-signal-tint outline outline-2 -outline-offset-2 outline-signal-strong" : "hover:bg-canvas"}`}>
-                        <span className="flex min-w-0 items-center gap-1 pr-2" style={{ paddingLeft: `${(r.depth - 1) * 16}px` }}>
-                          <span aria-hidden="true" className="w-4 shrink-0 text-ink-3">{r.hasChildren ? (r.expanded ? "▾" : "▸") : ""}</span>
-                          {err && <><span aria-hidden="true" className="text-error">✕</span><span className="sr-only">error</span></>}
-                          <span className="truncate text-sm">{s ? s.name : <em>Parent span not received ({n.children.length})</em>}</span>
-                          {s && <span className="shrink-0 text-xs text-ink-3">{s.service_name}</span>}
-                        </span>
-                        {view === "waterfall" ? (
-                          <>
-                            <span className="relative h-5 border-l border-grid" aria-hidden="true">
-                              {geo && s && (
-                                <span className={`absolute top-0.5 h-4 rounded-sm ${geo.skew ? "border border-dashed border-[var(--tf-warning-fill)] bg-[var(--tf-warning-tint)]" : err ? "border-2 border-error bg-error" : "bg-signal"}`}
-                                  style={{ left: `${geo.leftPct}%`, width: `max(2px, ${geo.widthPct}%)` }} data-testid="trace.waterfall.bar" />
-                              )}
-                            </span>
-                            <span className="pr-1 text-right text-xs tabular-nums">{s ? (BigInt(s.duration_nano) < 0n ? "clock skew" : formatDuration(s.duration_nano)) : ""}</span>
-                          </>
-                        ) : (
-                          <span className="pr-1 text-xs tabular-nums text-ink-3">{s ? (BigInt(s.duration_nano) < 0n ? "clock skew" : formatDuration(s.duration_nano)) : ""}{s ? ` · ${formatCount(s.event_count)} events` : ""}</span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+            <TraceRows ref={listRef} maxTicks={phone ? 3 : wide ? 6 : 4} rows={rows} view={view} traceId={traceId} traceStart={axis.start} win={winNs} selected={selected} tabStop={tabStop} onKey={onKey} onRow={onRow} />
           )}
         </div>
-        <SpanInspector traceBase={traceBase} traceId={traceId} selected={selected} liteSpan={selSpan} fullSpan={fullSpan} resources={resources} scopes={scopes} onClose={() => { const s = selected; select(null); moveFocus(s); }} />
+        {!phone && inspector}
       </div>
+      {phone && (
+        <dialog ref={sheetRef} aria-label="Span details" onCancel={(e) => { e.preventDefault(); closeSheet(); }} onClose={() => sheet && closeSheet()}
+          className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-[10px] border border-rule bg-paper p-0 pb-[env(safe-area-inset-bottom)] shadow-[var(--tf-shadow-overlay)] backdrop:bg-ink/30">
+          {inspector}
+        </dialog>
+      )}
     </div>
   );
 }

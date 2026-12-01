@@ -4,7 +4,7 @@ import { Freshness } from "@/components/Freshness";
 import { TimeSeriesChart } from "@/components/charts/TimeSeriesChart";
 import { RangeBar, SamplingCaveat } from "@/components/Scope";
 import { TraceTable } from "@/components/TraceTable";
-import { Kpi, Notice, PageHeader, Panel, ProblemState } from "@/components/ui";
+import { Kpi, Notice, PageHeader, Panel, ProblemState, MeasureStrip } from "@/components/ui";
 import { formatClock, formatCount, formatDateTime, formatFraction, formatPercentile, insufficientReason, shortId } from "@/lib/format";
 import { decodeParam, first, qs, type SearchParams } from "@/lib/query/params";
 import { errorPoints, latencyPoints } from "@/lib/series";
@@ -54,7 +54,7 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
   const d = r.data;
   const s = d.service;
   const n = s.server.population.sample_count;
-  const pct = (k: "p50" | "p95" | "p99") => (s.server.latency[k] === null ? { value: "—", note: insufficientReason(k, n) } : { value: formatPercentile(s.server.latency[k]), note: undefined });
+  const pct = (k: "p50" | "p95" | "p99") => (s.server.latency[k] === null ? { value: "—", withheld: insufficientReason(k, n) } : { value: formatPercentile(s.server.latency[k]), note: undefined });
   return (
     <div data-testid="service">
       <nav aria-label="Breadcrumb" className="mb-2 text-sm text-ink-3"><Link href="/app/services">Services</Link> <span aria-hidden="true">/</span> <span aria-current="page">{name}</span></nav>
@@ -70,13 +70,13 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
       ) : n === 0 ? (
         <Notice testId="service.no-server">This service has spans but no SERVER spans in this window, so request statistics are unavailable.</Notice>
       ) : (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" data-testid="service.summary">
+        <MeasureStrip cols={5} id="results" testId="service.summary">
           <Kpi testId="service.kpi.requests" label="Requests" value={formatCount(s.server.request_count)} note="SERVER spans" />
           <Kpi testId="service.kpi.error-rate" label="Error rate" value={formatFraction(s.server.error_fraction)} note={`${formatCount(s.server.error_count)} errors`} />
           <Kpi testId="service.kpi.p50" label="p50" {...pct("p50")} />
           <Kpi testId="service.kpi.p95" label="p95" {...pct("p95")} />
           <Kpi testId="service.kpi.p99" label="p99" {...pct("p99")} />
-        </div>
+        </MeasureStrip>
       )}
       {n > 0 && <p className="mt-2 text-xs text-ink-3">{s.server.population.note} n={formatCount(n)}.</p>}
 
@@ -85,13 +85,13 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
           <Panel title="Latency and errors" id="svc-lat" testId="service.latency-chart">
             <TimeSeriesChart name="svc-latency" title={`Latency percentiles — ${name}`} unit="duration" bucketSeconds={w.bucketSeconds} caption={`${w.bucketSeconds} s buckets · n=${formatCount(series.data.overall.population.sample_count)}`}
               series={[
-                { id: "p50", label: "p50", color: "var(--tf-signal)", points: latencyPoints(series.data.points, "p50") },
-                { id: "p95", label: "p95", color: "var(--tf-violet)", dash: "6 3", points: latencyPoints(series.data.points, "p95") },
-                { id: "p99", label: "p99", color: "var(--tf-ink-2)", dash: "2 3", points: latencyPoints(series.data.points, "p99") },
+                { id: "p50", label: "p50", color: "var(--tf-ink)", points: latencyPoints(series.data.points, "p50") },
+                { id: "p95", label: "p95", color: "var(--tf-ink-2)", dash: "6 3", points: latencyPoints(series.data.points, "p95") },
+                { id: "p99", label: "p99", color: "var(--tf-ink-3)", dash: "2 3", points: latencyPoints(series.data.points, "p99") },
               ]} />
             <div className="mt-4">
               <TimeSeriesChart name="svc-errors" title={`Error rate — ${name}`} unit="percent" bucketSeconds={w.bucketSeconds} caption={`${w.bucketSeconds} s buckets`}
-                series={[{ id: "err", label: "Error rate", color: "var(--tf-error)", points: errorPoints(series.data.points) }]} />
+                series={[{ id: "err", label: "Error rate", color: "var(--tf-fault)", points: errorPoints(series.data.points) }]} />
             </div>
           </Panel>
         ) : <ProblemState problem={series.error} compact />}
@@ -122,8 +122,8 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
               {opSeries && opSeries.ok ? (
                 <TimeSeriesChart name="op-latency" title={`Latency — ${operation}`} unit="duration" bucketSeconds={w.bucketSeconds} caption={`n=${formatCount(opSeries.data.overall.population.sample_count)}`}
                   series={[
-                    { id: "p50", label: "p50", color: "var(--tf-signal)", points: latencyPoints(opSeries.data.points, "p50") },
-                    { id: "p95", label: "p95", color: "var(--tf-violet)", dash: "6 3", points: latencyPoints(opSeries.data.points, "p95") },
+                    { id: "p50", label: "p50", color: "var(--tf-ink)", points: latencyPoints(opSeries.data.points, "p50") },
+                    { id: "p95", label: "p95", color: "var(--tf-ink-2)", dash: "6 3", points: latencyPoints(opSeries.data.points, "p95") },
                   ]} />
               ) : opSeries ? <ProblemState problem={opSeries.error} compact /> : null}
               <p className="mt-2"><Link href={`/app/services/${encodeURIComponent(name)}${rq}`}>Hide operation chart</Link></p>

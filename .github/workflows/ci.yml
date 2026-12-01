@@ -91,6 +91,8 @@ jobs:
         run: |
           pnpm -C apps/web gen:api
           git diff --exit-code apps/web/src/lib/api/generated
+      - name: Colour tokens — contrast and colour-vision distance (redesign spec §6.1)
+        run: python3 docs/design/tools/contrast.py --check
       - run: pnpm -C apps/web lint
       - run: pnpm -C apps/web typecheck
       - name: Unit + auth integration tests (auth suite required, never skipped)
@@ -191,6 +193,8 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm -C apps/web exec playwright install --with-deps chromium
           TRACE_API_URL=http://127.0.0.1:18080 pnpm -C apps/web test:e2e
+      - name: State coverage on the test-only fixture API (redesign spec §19.2)
+        run: pnpm -C apps/web test:states
       - if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

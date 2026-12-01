@@ -7,6 +7,7 @@ const baseURL = external ?? "http://127.0.0.1:3100";
 
 export default defineConfig({
   testDir: "e2e",
+  testIgnore: ["states/**", "fixture-api/**"], // fixture-API state coverage runs from playwright.fixture.config.ts
   timeout: 60_000,
   expect: { timeout: 10_000 },
   workers: 1,

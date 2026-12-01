@@ -38,13 +38,13 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
   const lines: ChartSeries[] = [];
   if (series.ok) {
-    lines.push({ id: "p50", label: "p50", color: "var(--tf-signal)", points: latencyPoints(series.data.points, "p50") });
-    lines.push({ id: "p95", label: "p95", color: "var(--tf-violet)", dash: "6 3", points: latencyPoints(series.data.points, "p95") });
-    lines.push({ id: "p99", label: "p99", color: "var(--tf-ink-2)", dash: "2 3", points: latencyPoints(series.data.points, "p99") });
+    lines.push({ id: "p50", label: "p50", color: "var(--tf-ink)", points: latencyPoints(series.data.points, "p50") });
+    lines.push({ id: "p95", label: "p95", color: "var(--tf-ink-2)", dash: "6 3", points: latencyPoints(series.data.points, "p95") });
+    lines.push({ id: "p99", label: "p99", color: "var(--tf-ink-3)", dash: "2 3", points: latencyPoints(series.data.points, "p99") });
     if (prevSeries && prevSeries.ok) {
       const shift = Number((w.to - w.from) / 1_000_000n);
-      lines.push({ id: "p50-prev", label: "p50 (previous period)", color: "var(--tf-control-border)", points: shiftPoints(latencyPoints(prevSeries.data.points, "p50"), shift) });
-      lines.push({ id: "p95-prev", label: "p95 (previous period)", color: "var(--tf-warning-fill)", dash: "6 3", points: shiftPoints(latencyPoints(prevSeries.data.points, "p95"), shift) });
+      lines.push({ id: "p50-prev", label: "p50 (previous period)", color: "var(--tf-edge)", dash: "1 4", points: shiftPoints(latencyPoints(prevSeries.data.points, "p50"), shift) });
+      lines.push({ id: "p95-prev", label: "p95 (previous period)", color: "var(--tf-edge)", dash: "6 3 1 3", points: shiftPoints(latencyPoints(prevSeries.data.points, "p95"), shift) });
     }
   }
   const n = series.ok ? series.data.overall.population.sample_count : 0;
@@ -83,15 +83,15 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             )
           ) : (
             <div className="grid gap-4">
-              <Panel title="Latency over time" id="al" testId="analytics.series">
-                <TimeSeriesChart name="analytics-latency" title={`Latency percentiles — ${scopeLabel}`} unit="duration" bucketSeconds={bucket}
+              <div id="results" tabIndex={-1}><Panel title="Latency over time" id="al" testId="analytics.series">
+                <TimeSeriesChart name="analytics-latency" title={`Latency percentiles — ${scopeLabel}`} unit="duration" bucketSeconds={bucket} scaleControl
                   caption={`SERVER spans · ${bucket >= 3600 ? `${bucket / 3600} h` : `${bucket / 60} min`} buckets · n=${formatCount(n)}`} series={lines} />
                 {prevSeries && !prevSeries.ok && <Notice kind="warn">Previous-period data failed to load: {prevSeries.error.title}.</Notice>}
                 <p className="mt-2 text-xs text-ink-3">{series.data.overall.population.note} Gaps mean no samples or too few for that percentile; nothing is interpolated.</p>
-              </Panel>
+              </Panel></div>
               <Panel title="Error rate over time" id="ae">
                 <TimeSeriesChart name="analytics-errors" title={`Error rate — ${scopeLabel}`} unit="percent" bucketSeconds={bucket} caption="error SERVER spans / SERVER spans"
-                  series={[{ id: "err", label: "Error rate", color: "var(--tf-error)", points: errorPoints(series.data.points) }]} />
+                  series={[{ id: "err", label: "Error rate", color: "var(--tf-fault)", points: errorPoints(series.data.points) }]} />
               </Panel>
               <Panel title="Percentile summary" id="ps" testId="analytics.percentiles">
                 <table className="data" data-testid="analytics.percentiles.table">

@@ -6,7 +6,7 @@ import { OverviewBody } from "@/components/overview/OverviewBody";
 import { RangeBar, SamplingCaveat } from "@/components/Scope";
 import { ServicesTable } from "@/components/ServicesTable";
 import { TraceTable } from "@/components/TraceTable";
-import { EmptyState, Kpi, Notice, PageHeader, Panel, ProblemState } from "@/components/ui";
+import { EmptyState, Kpi, Notice, PageHeader, Panel, ProblemState, MeasureStrip } from "@/components/ui";
 import { formatClock, formatCount, formatDateTime, formatFraction, formatPercentile, insufficientReason, shortId } from "@/lib/format";
 import { parseMinDuration, parseTraceFilters, qs, type SearchParams } from "@/lib/query/params";
 import { getOverview, getService, getServerLatency, listServices, listTraces } from "@/lib/server/data";
@@ -39,8 +39,24 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
       <PageHeader title="Live demo" testId="demo.header"><RangeBar base="/demo" range={w.range} params={keep} /></PageHeader>
       <p className="mb-4 max-w-3xl text-ink-2">A gateway → orders → inventory system generates deterministic synthetic traffic (normal, slow, error, parallel and missing-parent requests). Everything here is read-only and fabricated; nothing is real customer data.</p>
       {f.notices.map((n) => <Notice key={n}>{n}</Notice>)}
+      {(() => {
+        // "Start here" (spec §12.4): real entry points from the current data only; each is hidden when it has no data.
+        const ex = ov.ok ? ov.data.totals.exemplars : null;
+        const orphan = traces.ok ? traces.data.items.find((t) => t.completeness.orphan_count > 0) : undefined;
+        const links = [
+          ex?.slowest_trace_id ? { href: `/demo/traces/${ex.slowest_trace_id}${qs({ span: ex.slowest_span_id ?? undefined })}`, label: "Open the slowest request" } : null,
+          ex?.latest_error_trace_id ? { href: `/demo/traces/${ex.latest_error_trace_id}${qs({ span: ex.latest_error_span_id ?? undefined })}`, label: "Open the latest error" } : null,
+          orphan ? { href: `/demo/traces/${orphan.trace_id}`, label: "Open a trace with a missing parent" } : null,
+        ].filter((l): l is { href: string; label: string } => l !== null);
+        return links.length > 0 && (
+          <nav aria-labelledby="start-h" className="mb-6 border-y border-rule py-3" data-testid="demo.start">
+            <h2 id="start-h" className="m-0 mb-2 text-lg font-bold [font-stretch:108%]">Start here</h2>
+            <ul className="m-0 flex list-none flex-wrap gap-3 p-0">{links.map((l) => <li key={l.label}><Link href={l.href} className="btn">{l.label}</Link></li>)}</ul>
+          </nav>
+        );
+      })()}
 
-      <form action="/demo" method="get" className="mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-line bg-paper p-3" aria-label="Demo filters" role="search" data-testid="demo.filters">
+      <form action="/demo" method="get" className="mb-6 flex flex-wrap items-end gap-3 border-b border-rule pb-4" aria-label="Demo filters" role="search" data-testid="demo.filters">
         {w.range !== "1h" && <input type="hidden" name="range" value={w.range} />}
         <div className="flex flex-col gap-1"><label htmlFor="d-service" className="text-sm text-ink-3">Service</label>
           <select id="d-service" name="service" defaultValue={service ?? ""} className="field"><option value="">All services</option>{(service && !names.includes(service) ? [service, ...names] : names).map((s) => <option key={s} value={s}>{s}</option>)}</select></div>
@@ -57,13 +73,13 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
           <h2 id="overview-h" className="text-xl font-semibold">Overview</h2>
           {ov.ok && <Freshness updated={formatClock(ov.data.freshness.generated_at)} lastSpan={ov.data.freshness.last_span_received_at ? formatClock(ov.data.freshness.last_span_received_at) : null} />}
         </div>
-        {!ov.ok ? <ProblemState problem={ov.error} resetHref={clear} /> : <OverviewBody ov={ov.data} service={service} neverIngested={false} w={w} base="/demo" onboardingHref={null} />}
-        <div className="mt-6 grid gap-4 lg:grid-cols-2"><LatencyPanels series={series} w={w} /></div>
+        {!ov.ok ? <ProblemState problem={ov.error} resetHref={clear} signIn={false} /> : <OverviewBody ov={ov.data} service={service} neverIngested={false} w={w} base="/demo" onboardingHref={null} />}
+        <LatencyPanels series={series} w={w} demo />
       </section>
 
       <section id="services" aria-labelledby="services-h" className="mt-10 scroll-mt-4" data-testid="demo.services">
         <h2 id="services-h" className="mb-3 text-xl font-semibold">Services</h2>
-        {!svcs.ok ? <ProblemState problem={svcs.error} resetHref={clear} compact /> : svcs.data.services.length === 0 ? (
+        {!svcs.ok ? <ProblemState problem={svcs.error} resetHref={clear} compact signIn={false} /> : svcs.data.services.length === 0 ? (
           <EmptyState state="empty-window" title="No services in this window">Last span received {svcs.data.freshness.last_span_received_at ? formatDateTime(svcs.data.freshness.last_span_received_at) : "never"}. Try a longer range.</EmptyState>
         ) : (
           <Panel><ServicesTable services={svcs.data.services} caption="Services in the demo (select a service to investigate it)" rangeQuery={rangeQuery} serviceBase="/demo" serviceMode="query" testId="demo.services.table" /></Panel>
@@ -74,17 +90,17 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
         <section id="service" aria-labelledby="service-h" className="mt-10 scroll-mt-4" data-testid="demo.service">
           <h2 id="service-h" className="mb-3 text-xl font-semibold">Investigating {service}</h2>
           {!svc || !svc.ok ? (
-            svc && svc.error.code === "not_found" ? <EmptyState state="empty-nodata" title="No such service">“{service}” has never been observed in the demo data.</EmptyState> : svc ? <ProblemState problem={svc.error} resetHref={clear} compact /> : null
+            svc && svc.error.code === "not_found" ? <EmptyState state="empty-nodata" title="No such service">“{service}” has never been observed in the demo data.</EmptyState> : svc ? <ProblemState problem={svc.error} resetHref={clear} compact signIn={false} /> : null
           ) : (
             <div className="grid gap-4">
               {!svc.data.service.observed_in_window && <Notice kind="warn">No spans from this service in this window.</Notice>}
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+              <MeasureStrip cols={5}>
                 <Kpi testId="demo.service.requests" label="Requests" value={formatCount(svc.data.service.server.request_count)} note="SERVER spans" />
                 <Kpi testId="demo.service.error-rate" label="Error rate" value={formatFraction(svc.data.service.server.error_fraction)} note={`${formatCount(svc.data.service.server.error_count)} errors`} />
                 {(["p50", "p95", "p99"] as const).map((k) => (
-                  <Kpi key={k} testId={`demo.service.${k}`} label={k} value={formatPercentile(svc.data.service.server.latency[k])} note={svc.data.service.server.latency[k] === null ? insufficientReason(k, svc.data.service.server.population.sample_count) : undefined} />
+                  <Kpi key={k} testId={`demo.service.${k}`} label={k} value={formatPercentile(svc.data.service.server.latency[k])} withheld={svc.data.service.server.latency[k] === null ? insufficientReason(k, svc.data.service.server.population.sample_count) : undefined} />
                 ))}
-              </div>
+              </MeasureStrip>
               <Panel title="Operations" id="demo-ops">
                 {svc.data.operations.length === 0 ? <p className="text-sm text-ink-2">No SERVER operations in this window.</p> : (
                   <div className="overflow-x-auto"><table className="data stack" data-testid="demo.operations">
@@ -115,7 +131,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
 
       <section id="traces" aria-labelledby="traces-h" className="mt-10 scroll-mt-4" data-testid="demo.traces">
         <h2 id="traces-h" className="mb-3 text-xl font-semibold">Traces</h2>
-        {!traces.ok ? <ProblemState problem={traces.error} resetHref={clear} compact /> : traces.data.items.length === 0 ? (
+        {!traces.ok ? <ProblemState problem={traces.error} resetHref={clear} compact signIn={false} /> : traces.data.items.length === 0 ? (
           (service || f.status !== "any" || f.minDuration)
             ? <EmptyState state="empty-nomatch" title="No traces match these filters"><Link href={clear}>Clear filters</Link></EmptyState>
             : <EmptyState state="empty-window" title="No traces in this window">Last span received {traces.data.freshness.last_span_received_at ? formatDateTime(traces.data.freshness.last_span_received_at) : "never"}. Try a longer range.</EmptyState>
