@@ -26,4 +26,4 @@ The demo trace page uses the R3 trace view with demo links and the R5 not-found 
 - Demo header wraps to two rows at 375 px (Docs and GitHub under the demo links).
 
 ## Gate R6
-J-05 and the docs tests pass. **Owner approval requested.**
+J-05 and the docs tests pass. **Owner approved R6 on 2026-12-01 ("Approve, merge").**
