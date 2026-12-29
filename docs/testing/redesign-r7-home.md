@@ -38,7 +38,7 @@ Apple M4, macOS 27.3, installed Chrome 160 (Playwright's own Chromium is not ins
 | Blocking time, phone, 4x CPU | 200 ms | 15 ms, median of 5, PASS |
 | Interactions at 4x CPU | 200 ms | worst 88 ms across all runs, PASS |
 | Stage scroll at 4x CPU | no task over 50 ms | none, about 60 frames per second, PASS |
-| Turn drag at 4x CPU | no task over 50 ms | **FAIL, intermittent**: 2 of 10 first drags in the quieter retest (54 and 57 ms). A blank page has the same stall; the page's own share is 9 to 15 ms. Needs an owner exception. See below |
+| Turn drag at 4x CPU | no task over 50 ms | **FAIL, intermittent**: 2 of 10 first drags in the quieter retest (54 and 57 ms). A blank page has the same stall; the page's own share is 9 to 15 ms. Owner exception granted 2026-12-30. See below |
 | Largest contentful paint | 2.22 s, **Lighthouse** mobile, median of 5 | **NOT TESTED** with Lighthouse (not installed; needs a download). `prototypes/r7/perf.mjs` with applied slow-4G and 4x CPU: 1.57 s, median of 5. The method differs, so this does not close the budget |
 | Lighthouse SEO, `public-demo` | 95 | **NOT TESTED** |
 
@@ -68,4 +68,4 @@ The long task is the first frame of the first drag. Retested on 2026-12-30 while
 - Largest start-up task on the throttled phone is about 106 ms (median). No R7 budget covers it.
 
 ## Gate R7
-T-02 to T-10 pass. One budget is missed at times (turn drag, first frame) because of a wait inside Chrome; AC-14 needs an owner-approved exception. The two Lighthouse rows are not tested. **Waiting for owner review.**
+T-02 to T-10 pass. One budget is missed at times (turn drag, first frame) because of a wait inside Chrome; the owner granted an exception for it (AC-14). The two Lighthouse rows, the real-stack journeys and the container assets are still not tested. **Owner approved R7 on 2026-12-30 ("Accept and commit").**
