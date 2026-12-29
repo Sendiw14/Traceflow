@@ -54,3 +54,4 @@ Author review again; no second reviewer was available. "Also in R0" means the ba
 | R8-12 | 375, 1440 | minor | "p95 (previous period)" left the chart's gutter under wide text spacing | Short end label; the legend keeps the full name | `sweep.mjs sizes` |
 | R8-13 | 768 to 1024 | polish, open | Wide tables scroll sideways inside their own area | Kept: the page itself never scrolls sideways | `sweep.mjs sizes` |
 | R8-14 | phones | polish, open | The trace summary is taller, since dates have their own line | Kept: this is what removed R8-03 there | first view at 360 |
+| R8-15 | 320, 375 | major | Found by the first CI run: the percentile plot in the services table ran up to 63 px out of view on small phones | The plot moves under its label when it does not fit. The test had sometimes measured the loading skeleton; it now waits for the content | `states.spec.ts` fails on the old build, passes on the new one |

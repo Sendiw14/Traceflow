@@ -130,7 +130,7 @@ Limits come from spec §16.
 | Item | Status | Needs |
 |---|---|---|
 | Approval of the three replaced test IDs (CC-04) | BLOCKED | Owner |
-| CI on this code, three-engine job included | NOT TESTED when this record was signed | Runs on [pull request 4](https://github.com/Sendiw14/Traceflow/pull/4); every job must pass before the merge |
+| CI on this code, three-engine job included | NOT TESTED when this record was signed | Runs on [pull request 4](https://github.com/Sendiw14/Traceflow/pull/4). The first full run passed the image scan and 247 browser tests in three engines, and found R8-15. Every job must pass before the merge |
 | Visual baselines (AC-32) | BLOCKED | CI, or approval to download the Playwright image |
 | Private vulnerability channel; `SECURITY.md` and `CONTRIBUTING.md` (D-15) | BLOCKED | A contact from the owner |
 | Screen reader | NOT TESTED | A person with VoiceOver; the script is ready |

@@ -32,7 +32,7 @@ export function ServicesTable({ services, caption, searchable, rangeQuery, testI
     { id: "p50", header: "p50", align: "num", sort: (s) => pv(s.server.latency.p50), cell: (s) => pctCell(s, "p50") },
     { id: "p95", header: "p95", align: "num", sort: (s) => pv(s.server.latency.p95), cell: (s) => pctCell(s, "p95") },
     { id: "p99", header: "p99", align: "num", sort: (s) => pv(s.server.latency.p99), cell: (s) => pctCell(s, "p99") },
-    { id: "range", header: "p50 · p95 · p99 (shared scale)", cell: (s) => <RangePlot s={s} scale={scale} /> },
+    { id: "range", header: "p50 · p95 · p99 (shared scale)", className: "max-md:flex-wrap", cell: (s) => <RangePlot s={s} scale={scale} /> },
     { id: "n", header: "Samples", align: "num", sort: (s) => s.server.population.sample_count, cell: (s) => formatCount(s.server.population.sample_count) },
     { id: "last", header: "Last observed", sort: (s) => parseNanos(s.last_observed_unix_nano), cell: (s) => `${formatClock(s.last_observed_unix_nano)} UTC` },
   ];

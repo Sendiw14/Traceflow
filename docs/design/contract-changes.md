@@ -17,3 +17,5 @@ Additions (new assertions, nothing removed): `e2e/truth.spec.ts` (D-02, D-03, D-
 **R8 (no assertion removed, skipped or loosened).** New: five tests in `states/states.spec.ts` and `states/trace-view.spec.ts` (hostile names, forced colours, settings dialog, MO-18, text caret), four in `shell.spec.ts` (phone filters, map border, AC-24, offline refresh), one in `smoke.spec.ts` (late fonts, AC-15; Chromium only, because other engines do not report layout shift). `playwright.config.ts` runs five specs in Firefox and WebKit as well.
 
 **Security update, 2026-12-30 (stricter).** `e2e/journeys.spec.ts` › "BFF: the browser never talks to trace-api…" now waits for the body of all four pages before it checks that the token is absent, and expects exactly four. Before, a body could still be loading when the test ended: CI failed once on this, and a token on the last page could have been missed.
+
+**R8-15, 2026-12-30 (stricter).** `states/states.spec.ts` › "hostile and very long names…" waits for the table or trace before it measures. Before, it could measure the loading skeleton and pass.

@@ -113,6 +113,7 @@ test("hostile and very long names never push a page or the phone inspector sidew
     await page.setViewportSize({ width, height: 800 });
     for (const p of ["/app", "/app/traces", `/app/traces/${focus}`, "/app/services", "/app/map", "/app/analytics", "/demo", `/demo/traces/${focus}`]) {
       await page.goto(p);
+      await expect(page.locator("main table, main [role=tree]").first()).toBeVisible(); // measure the content, not the loading skeleton
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${p} @${width}`).toBeLessThanOrEqual(0);
       // One long name must not push the other columns of a table out of view either.
       if (p === "/app/services" || p === "/app/map") expect(await page.locator("main table").evaluateAll((ts) => ts.map((t) => t.scrollWidth - t.parentElement!.clientWidth).filter((d) => d > 1)), `tables on ${p} @${width}`).toEqual([]);
