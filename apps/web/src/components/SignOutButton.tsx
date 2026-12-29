@@ -22,7 +22,7 @@ export function SignOutButton() {
       <button type="button" className="btn w-full" onClick={out} disabled={state === "busy"} data-testid="shell.sign-out">
         {state === "busy" ? "Signing out…" : "Sign out"}
       </button>
-      <p role="alert" className="mt-1 text-xs text-error">{state === "error" ? "Sign-out failed. Try again." : ""}</p>
+      <p role="alert" className="mt-1 text-xs text-fault">{state === "error" ? "Sign-out failed. Try again." : ""}</p>
     </div>
   );
 }

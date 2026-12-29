@@ -1,7 +1,9 @@
 # TRACEFLOW — Page Matrix (M1-D2)
 
 **Status:** DRAFT 0.1.0 (2026-11-22) · **Owner:** Sonnet · **Spec:** §8.1, §8.2, §10, §11 · **API:** `api/openapi.yaml` **0.2.0-draft** (main `ffd5b3c`; re-reviewed, see `openapi-consumer-review.md` §5)
-All results/gates are **NOT TESTED** (no code exists). R-IDs reference `openapi-consumer-review.md`; the 0.2.0 re-review resolved them (outcome noted inline as ✔).
+> **M1 plan, kept for its data mapping.** Every route is now built. Layout and behaviour follow the redesign spec §11 and §12; the behaviours that must hold are in [`contract-inventory.md`](contract-inventory.md); results are in [`redesign-r8-hardening.md`](../testing/redesign-r8-hardening.md). "NOT TESTED" below means at M1.
+
+ R-IDs reference `openapi-consumer-review.md`; the 0.2.0 re-review resolved them (outcome noted inline as ✔).
 
 ## 0. Shared rules (apply to every route; not repeated below)
 

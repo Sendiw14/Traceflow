@@ -4,7 +4,7 @@ import type { SVGProps } from "react";
  * TRACEFLOW icon set (redesign spec §6.5): original drawings on a 24 grid, 1.75 px stroke, square caps and mitred
  * 45-degree elbows (the drafting grammar). aria-hidden by default; an icon-only control must carry its own name.
  */
-const P: Record<string, string> = {
+const P = {
   overview: "M3 20h18M5 20V13M10 20V6M15 20v-9M20 20V9",
   traces: "M3 5h11M6 10h12M9 15h7M12 20h9",
   services: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
@@ -38,7 +38,7 @@ const P: Record<string, string> = {
   "clock-skew": "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16M12 8v4l3 2M2 2l20 20",
   replay: "M5 12a7 7 0 1 0 2.05-4.95M5 4v4h4",
   "sign-out": "M14 4H5v16h9M10 12h11M17 8l4 4-4 4",
-};
+} satisfies Record<string, string>;
 
 export type IconName = keyof typeof P;
 export const ICON_NAMES = Object.keys(P) as IconName[];

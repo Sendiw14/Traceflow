@@ -20,7 +20,7 @@ export default function Architecture() {
         <li>Dashboard responses carry <code>Cache-Control: private, no-store</code>.</li>
       </ul>
       <H2 id="boundaries">Trust boundaries</H2>
-      <div className="table-wrap"><table>
+      <div className="table-wrap" role="region" aria-label="Trust boundaries" tabIndex={0}><table>
         <caption className="sr-only">Trust boundaries</caption>
         <thead><tr><th scope="col">Boundary</th><th scope="col">What crosses it</th><th scope="col">Control</th></tr></thead>
         <tbody>
@@ -47,7 +47,7 @@ export default function Architecture() {
       <p>TRACEFLOW does not sample and does not reconstruct what upstream sampling dropped. Every aggregate is labelled with the population it covers.</p>
       <H2 id="profiles">Deployment profiles</H2>
       <p>The same images run under three profiles, selected by <code>TRACEFLOW_PROFILE</code>:</p>
-      <div className="table-wrap"><table>
+      <div className="table-wrap" role="region" aria-label="Deployment profiles" tabIndex={0}><table>
         <caption className="sr-only">Deployment profiles</caption>
         <thead><tr><th scope="col">Profile</th><th scope="col">Purpose</th><th scope="col">Routes served by the web app</th><th scope="col">State</th></tr></thead>
         <tbody>

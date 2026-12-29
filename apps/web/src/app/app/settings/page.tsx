@@ -2,7 +2,7 @@ import Link from "next/link";
 import { RetentionForm } from "@/components/RetentionForm";
 import { SamplingCaveat } from "@/components/Scope";
 import { Badge, Notice, PageHeader, ProblemState } from "@/components/ui";
-import { formatBytes, formatCount, formatDateTime } from "@/lib/format";
+import { formatBytes, formatCount, formatDateTime, formatDays } from "@/lib/format";
 import { recentWindow } from "@/lib/time/window";
 import { getIngestionStatus, getSettings } from "@/lib/server/data";
 import { currentAuthMode } from "@/lib/auth/server";
@@ -26,10 +26,10 @@ export default async function SettingsPage() {
       <div className="divide-y divide-rule border-y border-rule">
         <Section title="Retention" id="ret" testId="settings.retention-panel">
           {s.read_only ? (
-            <Notice testId="settings.read-only">This deployment is read-only. Retention is {s.retention_days} days and cannot be changed here.</Notice>
+            <Notice testId="settings.read-only">This deployment is read-only. Retention is {formatDays(s.retention_days)} and cannot be changed here.</Notice>
           ) : <RetentionForm current={s.retention_days} nextRun={s.next_retention_run ? formatDateTime(s.next_retention_run) : null} />}
           <dl className="mt-4 grid grid-cols-[160px_1fr] gap-x-3 gap-y-1 text-sm">
-            <dt className="text-ink-3">Retention</dt><dd className="m-0" data-testid="settings.retention.current">{s.retention_days} days</dd>
+            <dt className="text-ink-3">Retention</dt><dd className="m-0" data-testid="settings.retention.current">{formatDays(s.retention_days)}</dd>
             <dt className="text-ink-3">Next retention run</dt><dd className="m-0">{s.next_retention_run ? formatDateTime(s.next_retention_run) : "Not scheduled yet"}</dd>
             <dt className="text-ink-3">Last retention run</dt>
             <dd className="m-0" data-testid="settings.last-run">{lr ? <>{formatDateTime(lr.finished_at)} — {lr.status === "ok" ? <Badge tone="ok">ok</Badge> : <Badge tone="warn">{lr.status}</Badge>} · {formatCount(lr.traces_deleted)} traces, {formatCount(lr.spans_deleted)} spans deleted</> : "Has not run yet"}</dd>
@@ -51,7 +51,7 @@ export default async function SettingsPage() {
             <dt className="text-ink-3">Request size, uncompressed</dt><dd className="m-0">{formatBytes(s.limits.max_request_bytes_raw)}</dd>
             <dt className="text-ink-3">Spans per request</dt><dd className="m-0">{formatCount(s.limits.max_spans_per_request)}</dd>
             <dt className="text-ink-3">Spans per trace</dt><dd className="m-0">{formatCount(s.limits.max_spans_per_trace)}</dd>
-            <dt className="text-ink-3">Longest query window</dt><dd className="m-0">{s.limits.max_query_window_seconds / 86400} days</dd>
+            <dt className="text-ink-3">Longest query window</dt><dd className="m-0">{formatDays(s.limits.max_query_window_seconds / 86400)}</dd>
           </dl>
         </Section>
 

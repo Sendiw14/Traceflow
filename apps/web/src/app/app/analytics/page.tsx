@@ -54,7 +54,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     <div data-testid="analytics">
       <PageHeader title="Analytics"><RangeBar base="/app/analytics" range={w.range} params={{ service, operation, bucket: first(sp.bucket), compare: compare ? "1" : undefined }} /></PageHeader>
       {w.notice && <Notice>{w.notice}</Notice>}
-      <form action="/app/analytics" method="get" className="mb-4 flex flex-wrap items-end gap-3 rounded-lg border border-line bg-paper p-3" data-testid="analytics.scope" aria-label="Analytics scope">
+      <form action="/app/analytics" method="get" className="mb-4 flex flex-wrap items-end gap-3 rounded-control border border-rule bg-paper p-3" data-testid="analytics.scope" aria-label="Analytics scope">
         {w.range !== "1h" && <input type="hidden" name="range" value={w.range} />}
         <div className="flex flex-col gap-1"><label htmlFor="a-service" className="text-sm text-ink-3">Service</label>
           <select id="a-service" name="service" defaultValue={service ?? ""} className="field"><option value="">All services</option>{options.map((s) => <option key={s} value={s}>{s}</option>)}</select></div>

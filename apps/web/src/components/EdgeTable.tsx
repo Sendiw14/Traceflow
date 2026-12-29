@@ -17,9 +17,9 @@ export function EdgeTable({ edges, caption, selected, onSelect, filterable, test
   const [q, setQ] = useState("");
   const rows = q ? edges.filter((e) => `${e.source} ${e.target}`.toLowerCase().includes(q.toLowerCase())) : edges;
   const cols: Column<E>[] = [
-    { id: "source", header: "Source", sort: (e) => e.source, cell: (e) => (
-      onSelect ? <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-left text-signal-strong underline" aria-pressed={selected === edgeKey(e)} onClick={() => onSelect(edgeKey(e))} aria-label={`Select edge ${e.source} to ${e.target}`}>{e.source}</button> : e.source) },
-    { id: "target", header: "Target", sort: (e) => e.target, cell: (e) => e.target },
+    { id: "source", header: "Source", className: "md:min-w-32 [overflow-wrap:anywhere]", sort: (e) => e.source, cell: (e) => (
+      onSelect ? <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-left text-ink underline" aria-pressed={selected === edgeKey(e)} onClick={() => onSelect(edgeKey(e))} aria-label={`Select edge ${e.source} to ${e.target}`}>{e.source}</button> : e.source) },
+    { id: "target", header: "Target", className: "md:min-w-32 [overflow-wrap:anywhere]", sort: (e) => e.target, cell: (e) => e.target },
     { id: "basis", header: "Basis", sort: (e) => e.evidence.basis, cell: (e) => <span title={edgeEvidenceText(e)}>{e.evidence.basis === "client_server_parent_child" ? "client→server (verified)" : "parent→child (other)"}</span> },
     { id: "traces", header: "Traces", align: "num", sort: (e) => e.evidence.trace_count, cell: (e) => formatCount(e.evidence.trace_count) },
     { id: "pairs", header: "Pairs", align: "num", sort: (e) => e.evidence.parent_child_pairs, cell: (e) => formatCount(e.evidence.parent_child_pairs) },

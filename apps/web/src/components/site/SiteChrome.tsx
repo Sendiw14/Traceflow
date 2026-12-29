@@ -14,7 +14,7 @@ export function Wordmark() {
   );
 }
 
-const LINK = "block rounded-[6px] px-1.5 py-2 text-ink-2 no-underline hover:bg-bench sm:px-3";
+const LINK = "block rounded-control px-1.5 py-2 text-ink-2 no-underline hover:bg-bench sm:px-3";
 
 // Links to /demo do not prefetch on public pages: its chart code would add about 16 KB to every first visit.
 

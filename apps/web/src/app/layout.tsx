@@ -10,7 +10,7 @@ const archivo = localFont({
   weight: "100 900",
   display: "swap",
   declarations: [{ prop: "font-stretch", value: "62% 125%" }],
-  adjustFontFallback: "Arial",
+  adjustFontFallback: false, // measured fallback faces are in globals.css
 });
 const mono = localFont({
   src: "../assets/fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2",

@@ -25,7 +25,7 @@ export function SignInButton({ next }: { next: string }) {
       <button type="button" className="btn btn-primary w-full py-3 text-base" onClick={go} disabled={state === "busy"} aria-busy={state === "busy"} data-testid="login.github-button">
         {state === "busy" ? "Redirecting to GitHub…" : "Sign in with GitHub"}
       </button>
-      <p role="alert" className="mt-2 text-sm text-error" data-testid="login.send-error">{state === "error" ? "Could not start sign-in. Check your connection and try again." : ""}</p>
+      <p role="alert" className="mt-2 text-sm text-fault" data-testid="login.send-error">{state === "error" ? "Could not start sign-in. Check your connection and try again." : ""}</p>
     </div>
   );
 }

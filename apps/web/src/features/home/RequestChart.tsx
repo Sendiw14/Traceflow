@@ -54,7 +54,7 @@ export function RequestChart({ demo }: { demo: boolean }) {
             className={`w-[9.5rem] shrink-0 cursor-pointer snap-start border-0 border-t-4 px-3 pb-3 pt-2 text-left text-ink md:w-auto ${active === s ? "border-ink bg-wash" : "border-rule bg-paper hover:bg-bench"}`}>
             <span className={`block ${active === s ? "font-bold" : "font-medium"}`}>{COPY[s].title}</span>
             <span className="mt-1 block text-2xl font-bold [font-stretch:112%]">{lasts(s)}</span>
-            <span aria-hidden="true" className="mt-2 block h-2 rounded-[2px] bg-ink" style={{ width: `max(2px, ${(extent(s).ms / LONGEST_MS) * 100}%)` }} />
+            <span aria-hidden="true" className="tf-mark mt-2 block h-2 rounded-bar bg-ink" style={{ width: `max(2px, ${(extent(s).ms / LONGEST_MS) * 100}%)` }} />
           </button>
         ))}
       </div>
@@ -100,7 +100,7 @@ export function RequestChart({ demo }: { demo: boolean }) {
               return (
                 <li key={i} data-span={s.span_id} data-error={err ? "true" : undefined} className="relative h-14 md:h-12">
                   <span className={`flex h-7 items-center gap-1.5 text-sm md:hidden ${err ? "text-fault" : ""}`}>{label}<span className="ml-auto font-semibold text-ink">{formatMs(dur)}</span></span>
-                  <span data-flip={`bar-${i}`} data-flip-mode="scale" aria-hidden="true" className="absolute top-7 block h-5 rounded-[2px] md:top-1 md:h-10"
+                  <span data-flip={`bar-${i}`} data-flip-mode="scale" aria-hidden="true" className="tf-mark absolute top-7 block h-5 rounded-bar md:top-1 md:h-10"
                     style={{ left: `${pct(start)}%`, width: `max(2px, ${pct(dur)}%)`, background: err ? "var(--tf-fault)" : colour, boxShadow: err ? `inset 4px 0 0 ${colour}` : undefined }} />
                   <span data-flip={`label-${i}`} data-flip-mode="x" className={`absolute top-1 hidden h-10 items-center gap-2 whitespace-nowrap px-3 text-[15px] md:flex ${inside ? "text-paper" : err ? "text-fault" : ""}`}
                     style={inside ? { left: `${pct(start)}%`, width: `${pct(dur)}%` } : { left: `${pct(start + dur)}%` }}>

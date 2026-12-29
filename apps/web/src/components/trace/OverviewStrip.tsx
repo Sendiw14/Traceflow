@@ -30,7 +30,7 @@ export function OverviewStrip({ rows, axis, win, onWin }: { rows: Row[]; axis: {
   const span = (w: Win) => `${formatDuration(BigInt(Math.round(range * w.from)))} to ${formatDuration(BigInt(Math.round(range * w.to)))}`;
   return (
     <div className="mb-2" data-testid="trace.overview">
-      <svg ref={svg} viewBox={`0 0 1000 ${h}`} preserveAspectRatio="none" className="block h-10 w-full cursor-crosshair touch-none rounded-sm bg-bench" aria-hidden="true"
+      <svg ref={svg} viewBox={`0 0 1000 ${h}`} preserveAspectRatio="none" className="block h-10 w-full cursor-crosshair touch-none rounded-bar bg-bench" aria-hidden="true"
         onPointerDown={(e) => { (e.target as Element).setPointerCapture?.(e.pointerId); const x = at(e.clientX); setDrag({ a: x, b: x }); }}
         onPointerMove={(e) => drag && setDrag({ a: drag.a, b: at(e.clientX) })}
         onPointerUp={() => { if (drag) { if (Math.abs(drag.b - drag.a) > 0.005) onWin(fromDrag(drag.a, drag.b)); setDrag(null); } }}>
@@ -45,11 +45,11 @@ export function OverviewStrip({ rows, axis, win, onWin }: { rows: Row[]; axis: {
         </>}
       </svg>
       <div className="mt-1 flex flex-wrap items-center gap-1 text-sm">
-        <span className="mr-2 text-ink-2" aria-live="polite" data-testid="trace.window">{full ? "Showing the whole trace" : `Showing ${span(win)} of ${formatDuration(BigInt(range))}`}{per > 1 ? ` · overview aggregates ${per} spans per line` : ""}</span>
-        <button type="button" className="btn inline-flex items-center gap-1" onClick={() => onWin(zoomIn(win))}><Icon name="zoom-in" size={16} />Zoom in</button>
-        <button type="button" className="btn inline-flex items-center gap-1" onClick={() => onWin(zoomOut(win))} disabled={full}><Icon name="zoom-out" size={16} />Zoom out</button>
-        <button type="button" className="btn inline-flex items-center gap-1" onClick={() => onWin(panBy(win, -1))} disabled={win.from <= 0}><Icon name="previous" size={16} />Earlier</button>
-        <button type="button" className="btn inline-flex items-center gap-1" onClick={() => onWin(panBy(win, 1))} disabled={win.to >= 1}>Later<Icon name="next" size={16} /></button>
+        <span className="mr-2 text-ink-2 max-md:basis-full" aria-live="polite" data-testid="trace.window">{full ? "Showing the whole trace" : `Showing ${span(win)} of ${formatDuration(BigInt(range))}`}{per > 1 ? ` · overview aggregates ${per} spans per line` : ""}</span>
+        <button type="button" className="btn inline-flex items-center gap-1" onClick={() => onWin(zoomIn(win))}><Icon name="zoom-in" size={16} /><span className="max-md:sr-only">Zoom in</span></button>
+        <button type="button" className="btn inline-flex items-center gap-1" onClick={() => onWin(zoomOut(win))} disabled={full}><Icon name="zoom-out" size={16} /><span className="max-md:sr-only">Zoom out</span></button>
+        <button type="button" className="btn inline-flex items-center gap-1" onClick={() => onWin(panBy(win, -1))} disabled={win.from <= 0}><Icon name="previous" size={16} /><span className="max-md:sr-only">Earlier</span></button>
+        <button type="button" className="btn inline-flex items-center gap-1" onClick={() => onWin(panBy(win, 1))} disabled={win.to >= 1}><span className="max-md:sr-only">Later</span><Icon name="next" size={16} /></button>
         <button type="button" className="btn" onClick={() => onWin({ from: 0, to: 1 })} disabled={full}>Reset</button>
       </div>
     </div>

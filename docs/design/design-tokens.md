@@ -24,10 +24,15 @@
 Pressed/selected (D-06): `wash` fill + weight 650 + 3 px inset ink bar (+ outline in forced colours), never colour alone.
 
 ## Space, radius, elevation, layers
-4 px base: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 160. Radius by role: bars/tags 2, controls 6, overlays 10. One overlay shadow `0 8px 32px rgb(23 26 69 / 0.14)` with a `rule` border. Layers: sticky 10, drawer 30, dialog 40, popover 50, toast 60.
+Spacing uses Tailwind's 4 px scale; tokens exist only for the two values used in plain CSS (`space-2` 8, `space-4` 16). Radius by role: `bar` 2 (bars, tags), `control` 6, `overlay` 10, also as the classes `rounded-bar`, `rounded-control` and `rounded-overlay`. One overlay shadow, `0 8px 32px rgb(23 26 69 / 0.14)`, with a `rule` border. Layers: `z-sticky` 10 and `z-popover` 50. Dialogs, the drawer and the sheet use the browser's top layer and need no number.
+
+Control heights: 40 px (`.btn`, `.field`), 44 px for the primary action, 32 px for `.btn-dense` (copy buttons inside data rows).
 
 ## Motion
-`dur-quick` 150, `dur-hover` 180, `dur-move` 240, `dur-panel` 260, `dur-turn` 450, `dur-intro` ≤ 900 ms; `ease-out` `cubic-bezier(.2,.7,.2,1)`, `ease-both` `cubic-bezier(.65,0,.35,1)`; linear for scroll/pointer-driven motion. Catalogue: `motion-spec.md`.
+Tokens in use: `dur-quick` 150, `dur-hover` 180, `dur-move` 240, `dur-panel` 260 ms and `ease-out` `cubic-bezier(.2,.7,.2,1)`. The home page's script-driven moves carry their own timings. Catalogue: `motion-spec.md`.
 
-## Legacy aliases (temporary)
-The pre-redesign names (`--tf-canvas`, `--tf-sunken`, `--tf-signal*`, `--tf-violet*`, `--tf-success*`, `--tf-warning*`, `--tf-error*`, `--tf-border`, `--tf-control-border`, `--tf-grid`, `--tf-focus`, old radii and font names) are aliases onto the Solid Time values so pages not yet rebuilt follow the new laws (links and primary buttons are ink/tape, no amber, red only for errors). Each alias is deleted when its last user is rebuilt; none may remain at R8 (AC-01).
+## Legacy aliases
+Removed at R8 (AC-01). No pre-redesign token name remains in `src/`. Tokens that no page used were removed as well; add one back only together with its first use.
+
+## Forced colours
+A mark drawn only with a background (bar, service mark, playhead line, plot point) carries the class `tf-mark`, which gives it the system text colour. Pressed buttons and the current link get an outline.

@@ -55,3 +55,5 @@ export function formatBytes(n: number): string {
   if (n >= 1024) return `${+(n / 1024).toFixed(1)} KiB`;
   return `${n} B`;
 }
+
+export const formatDays = (n: number) => `${n} day${n === 1 ? "" : "s"}`;

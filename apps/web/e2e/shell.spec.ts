@@ -93,3 +93,57 @@ test("D-08: at 375 px each trace in the list is a compact three-line row with no
   expect(hs[hs.length - 1], "a gap flag may wrap one extra line, never more").toBeLessThan(130);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+test("§12.8: at 375 px the filters sit behind a button that says how many are active", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/app/traces?status=error");
+  const toggle = page.getByTestId("traces.filters.toggle"), form = page.getByTestId("traces.filters");
+  await expect(toggle).toHaveText("Filters (1 active)");
+  await expect(form).toBeHidden();
+  await hydrated(page);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId("traces.filters.status")).toHaveValue("error");
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(toggle).toBeHidden();
+  await expect(form).toBeVisible();
+});
+
+test("B-29: a service's border on the map follows its request volume", async ({ page }) => {
+  await page.goto("/app/map?range=7d");
+  const nodes = page.getByTestId("map.node");
+  await expect(nodes.first()).toBeVisible();
+  const seen = await nodes.evaluateAll((ns) => ns.map((n) => ({ px: getComputedStyle(n).borderTopWidth, text: n.textContent ?? "" })));
+  for (const { px, text } of seen) {
+    const count = Number((/([\d,]+) req/.exec(text)?.[1] ?? "0").replaceAll(",", ""));
+    expect(px, text).toBe(`${count < 10 ? 1 : count < 100 ? 2 : count < 1000 ? 3 : 4}px`);
+  }
+});
+
+test("AC-24: without JavaScript, app and demo pages show their content and the filter form works", async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await ctx.newPage();
+  for (const path of ["/app", "/app/services", "/app/map", "/app/analytics", "/app/settings", "/demo"]) {
+    await page.goto(path);
+    await expect(page.locator("h1"), path).toBeVisible();
+    await expect(page.getByTestId("state.loading"), path).toBeHidden();
+  }
+  await page.goto("/app/traces");
+  await page.locator('select[name="status"]').selectOption("error");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page).toHaveURL(/status=error/);
+  await expect(page.getByTestId("traces.list.row").first()).toBeVisible();
+  await page.getByRole("link", { name: "24h", exact: true }).click();
+  await expect(page).toHaveURL(/range=24h/);
+  await expect(page).toHaveURL(/status=error/);
+  await ctx.close();
+});
+
+test("an automatic refresh waits while the browser is offline, so the open page is kept", async ({ page, context }) => {
+  await page.goto("/app");
+  await page.getByRole("checkbox", { name: /Auto-refresh/ }).check();
+  await context.setOffline(true);
+  await page.waitForTimeout(6500); // one 5 s interval passes
+  await expect(page.locator("h1")).toBeVisible();
+  await context.setOffline(false);
+});

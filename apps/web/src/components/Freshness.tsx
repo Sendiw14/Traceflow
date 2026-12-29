@@ -11,7 +11,7 @@ export function Freshness({ updated, lastSpan, intervalSeconds = 5, polling = tr
   const [hidden, setHidden] = useState(false);
 
   const refresh = useCallback((automatic = false) => {
-    if (pending) return; // never overlap refreshes
+    if (pending || (automatic && !navigator.onLine)) return; // never overlap; a failed automatic refresh would reload the page
     // Tell lists whether this refresh was asked for: rows from an automatic refresh wait behind "N new traces" (M-10).
     window.dispatchEvent(new CustomEvent("tf:refresh", { detail: { automatic } }));
     start(() => router.refresh());

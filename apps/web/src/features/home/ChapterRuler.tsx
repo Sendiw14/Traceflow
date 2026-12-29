@@ -58,7 +58,7 @@ export function ChapterRuler() {
         <summary className="btn list-none max-sm:px-2.5 [&::-webkit-details-marker]:hidden" data-testid="home.ruler.sections">Sections</summary>
         <ul className="absolute inset-x-0 top-full m-0 grid list-none grid-cols-2 border-b-2 border-ink bg-paper px-4 py-2 md:grid-cols-4 md:px-8">{links("py-2.5")}</ul>
       </details>
-      <span aria-hidden="true" className="absolute inset-x-0 bottom-[-3px] h-[3px] overflow-hidden ruler:hidden"><span data-line className="block h-full origin-left bg-ink" style={{ transform: "scaleX(0)" }} /></span>
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-[-3px] h-[3px] overflow-hidden ruler:hidden"><span data-line className="tf-mark block h-full origin-left bg-ink" style={{ transform: "scaleX(0)" }} /></span>
     </nav>
   );
 }

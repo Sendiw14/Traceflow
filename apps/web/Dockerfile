@@ -1,8 +1,8 @@
 # Build context MUST be the repository root (workspace lockfile + api/openapi.yaml):
 #   docker build -f apps/web/Dockerfile .
-# Base image pinned by digest (index digest of node:26-alpine resolved from Docker Hub 2026-11-25; bump deliberately).
+# Base image pinned by digest (index digest of node:26-alpine resolved from Docker Hub 2026-12-30; bump deliberately).
 # The runtime stage drops the base image's bundled npm (never run there; it carried the scanner findings).
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS base
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH NEXT_TELEMETRY_DISABLED=1
 RUN npm install -g pnpm@9.15.9
 
@@ -22,10 +22,12 @@ COPY apps/web ./apps/web
 WORKDIR /repo/apps/web
 RUN pnpm gen:api && pnpm build
 
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS runtime
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS runtime
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 WORKDIR /app
-RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app \
+# busybox: CVE-2026-124747 is fixed in 1.38.0-r12, newer than this base image; drop this line at the next digest bump.
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client \
+ && addgroup -S -g 10001 app && adduser -S -u 10001 -G app app \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY --from=build --chown=app:app /repo/apps/web/.next/standalone ./
 COPY --from=build --chown=app:app /repo/apps/web/.next/static ./apps/web/.next/static

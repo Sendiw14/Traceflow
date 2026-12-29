@@ -30,71 +30,80 @@
   --color-svc-5: var(--tf-svc-5);
   --font-sans: var(--tf-font-sans);
   --font-mono: var(--tf-font-mono);
-  /* Legacy utility names still used by pages not rebuilt yet (removed by R8). */
-  --color-canvas: var(--tf-canvas);
-  --color-sunken: var(--tf-sunken);
-  --color-signal: var(--tf-signal);
-  --color-signal-strong: var(--tf-signal-strong);
-  --color-signal-tint: var(--tf-signal-tint);
-  --color-error: var(--tf-error);
-  --color-line: var(--tf-border);
-  --color-control: var(--tf-control-border);
-  --font-serif: var(--tf-font-display);
+  /* Radius by role (rounded-bar, rounded-control, rounded-overlay). */
+  --radius-bar: var(--tf-radius-bar);
+  --radius-control: var(--tf-radius-control);
+  --radius-overlay: var(--tf-radius-overlay);
 }
 
-/* next/font sizes its Arial fallback for regular-width text only, so wide headings rewrapped when Archivo arrived (0.03 layout
-   shift). These two faces join the same fallback family for wide text; ratios measured against Archivo at 105 to 108% and 118 to 125%. */
-@font-face { font-family: "archivo Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 900; font-stretch: 101% 113%; size-adjust: 107%; ascent-override: 82.1%; descent-override: 19.6%; line-gap-override: 0%; }
-@font-face { font-family: "archivo Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 900; font-stretch: 114% 125%; size-adjust: 124%; ascent-override: 70.8%; descent-override: 16.9%; line-gap-override: 0%; }
+/* Fallback faces with the widths of the real fonts, so text does not rewrap when they arrive (AC-15, prototypes/r8/fontswap.mjs).
+   size-adjust = measured width of Archivo / Arial, and of Atkinson Hyperlegible Mono / Menlo; ascent and descent keep the line box. */
+@font-face { font-family: "tf-sans-fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"); font-weight: 100 499; font-stretch: 62% 99%; size-adjust: 87.8%; ascent-override: 100.0%; descent-override: 23.9%; line-gap-override: 0%; }
+@font-face { font-family: "tf-sans-fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); font-weight: 500 900; font-stretch: 62% 99%; size-adjust: 85.2%; ascent-override: 103.1%; descent-override: 24.6%; line-gap-override: 0%; }
+@font-face { font-family: "tf-sans-fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"); font-weight: 100 499; font-stretch: 100%; size-adjust: 98.2%; ascent-override: 89.4%; descent-override: 21.4%; line-gap-override: 0%; }
+@font-face { font-family: "tf-sans-fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"); font-weight: 500 599; font-stretch: 100%; size-adjust: 99.8%; ascent-override: 88.0%; descent-override: 21.0%; line-gap-override: 0%; }
+@font-face { font-family: "tf-sans-fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); font-weight: 600 690; font-stretch: 100%; size-adjust: 95.0%; ascent-override: 92.4%; descent-override: 22.1%; line-gap-override: 0%; }
+@font-face { font-family: "tf-sans-fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); font-weight: 691 900; font-stretch: 100%; size-adjust: 98.2%; ascent-override: 89.4%; descent-override: 21.4%; line-gap-override: 0%; }
+@font-face { font-family: "tf-sans-fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); font-weight: 600 690; font-stretch: 101% 113%; size-adjust: 103.8%; ascent-override: 84.6%; descent-override: 20.2%; line-gap-override: 0%; }
+@font-face { font-family: "tf-sans-fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); font-weight: 691 900; font-stretch: 101% 113%; size-adjust: 107.5%; ascent-override: 81.7%; descent-override: 19.5%; line-gap-override: 0%; }
+@font-face { font-family: "tf-sans-fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); font-weight: 600 900; font-stretch: 114% 125%; size-adjust: 124.0%; ascent-override: 70.8%; descent-override: 16.9%; line-gap-override: 0%; }
+@font-face { font-family: "tf-mono-fallback"; src: local("Menlo"), local("Menlo-Regular"), local("Liberation Mono"), local("DejaVu Sans Mono"), local("Courier New"); font-weight: 200 900; size-adjust: 105%; ascent-override: 93.3%; descent-override: 30.5%; line-gap-override: 0%; }
 html { background: var(--tf-paper); color: var(--tf-ink); font-family: var(--tf-font-sans); }
 /* Tabular figures everywhere: durations, counts, times and tables must align (spec §6.2). */
 body { margin: 0; font-size: 16px; line-height: 1.55; font-variant-numeric: tabular-nums; }
 @layer base {
-  a { color: var(--tf-ink); text-decoration: underline; text-underline-offset: 2px; }
+  a { unicode-bidi: isolate; /* names from telemetry may hold direction overrides */ color: var(--tf-ink); text-decoration: underline; text-underline-offset: 2px; }
 }
 
 /* Focus is always visible and never hover-dependent (WCAG 2.4.7/2.4.13). */
 :focus-visible {
-  outline: 2px solid var(--tf-focus);
+  outline: 2px solid var(--tf-ink);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px var(--tf-paper);
 }
 
 /* Component classes live in the components layer so Tailwind utilities (hidden, lg:hidden, sr-only…) override them. */
 @layer components {
+/* Marks drawn only with a background (bars, service marks, playheads, plot points): forced colours would erase them (redesign spec §15). */
+@media (forced-colors: active) { .tf-mark { forced-color-adjust: none; background-color: CanvasText !important; } }
 .skip-link {
   position: absolute; left: var(--tf-space-4); top: -100px; z-index: 60;
   background: var(--tf-ink); color: var(--tf-paper); padding: var(--tf-space-2) var(--tf-space-4);
-  border-radius: var(--tf-radius-md);
+  border-radius: var(--tf-radius-control);
 }
 .skip-link:focus { top: var(--tf-space-4); }
 
 .btn {
-  border: 1px solid var(--tf-control-border); background: var(--tf-paper); color: var(--tf-ink);
-  border-radius: var(--tf-radius-md); padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; text-decoration: none;
-  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  border: 1px solid var(--tf-edge); background: var(--tf-paper); color: var(--tf-ink);
+  border-radius: var(--tf-radius-control); padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px;
 }
-.btn:hover:not(:disabled) { background: var(--tf-sunken); }
-.btn:disabled { color: var(--tf-ink-disabled); cursor: default; }
-.btn-primary { background: var(--tf-tape); border: 1.5px solid var(--tf-ink); color: var(--tf-ink); font-weight: 600; }
+.btn-dense { min-height: 32px; padding: 2px 8px; font-size: 12px; }
+.btn:hover:not(:disabled) { background: var(--tf-bench); }
+.btn:disabled { color: var(--tf-edge); cursor: default; }
+.btn-primary { background: var(--tf-tape); border: 1.5px solid var(--tf-ink); color: var(--tf-ink); font-weight: 600; min-height: 44px; }
 .btn-primary:hover:not(:disabled) { background: var(--tf-wash); }
 /* D-06: pressed/selected never relies on colour alone: wash fill + heavier weight + an ink bar along the bottom edge. */
 button[aria-pressed="true"] { background: var(--tf-wash); font-weight: 650; box-shadow: inset 0 -3px 0 var(--tf-ink); border-color: var(--tf-ink); }
-@media (forced-colors: active) { button[aria-pressed="true"] { outline: 2px solid ButtonText; outline-offset: -4px; } }
-.field { border: 1px solid var(--tf-control-border); border-radius: var(--tf-radius-md); background: var(--tf-paper); padding: 6px 10px; font: inherit; font-size: 14px; }
+@media (forced-colors: active) { button[aria-pressed="true"], a[aria-current] { outline: 2px solid ButtonText; outline-offset: -4px; } }
+.field { border: 1px solid var(--tf-edge); border-radius: var(--tf-radius-control); background: var(--tf-paper); padding: 6px 10px; font: inherit; font-size: 14px; min-height: 40px; }
+/* A select is as wide as its longest option, and service names come from telemetry of any length. */
+select.field { max-width: min(20rem, 70vw); }
 table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
 table.data caption { text-align: left; color: var(--tf-ink-3); font-size: 13px; padding-bottom: 8px; }
-table.data th { text-align: left; font-weight: 600; color: var(--tf-ink-2); border-bottom: 1px solid var(--tf-border); padding: 8px; white-space: nowrap; }
-table.data td { border-bottom: 1px solid var(--tf-grid); padding: 8px; vertical-align: top; }
-table.data tbody tr:hover { background: var(--tf-canvas); }
+table.data th { text-align: left; font-weight: 600; color: var(--tf-ink-2); border-bottom: 1px solid var(--tf-rule); padding: 8px; white-space: nowrap; }
+table.data td { border-bottom: 1px solid var(--tf-rule); padding: 8px; vertical-align: top; }
+table.data td.num { white-space: nowrap; }
+table.data tbody tr:hover { background: var(--tf-wash); }
 table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .mono { font-family: var(--tf-font-mono); font-size: 13px; }
 @media (max-width: 767px) {
+  table.stack { table-layout: fixed; } /* one long name must not push every value out of view */
   table.stack thead { position: absolute; left: -9999px; }
-  table.stack tr { display: block; border-bottom: 1px solid var(--tf-border); padding: 8px 0; }
-  table.stack td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 2px 8px; }
-  table.stack td::before { content: attr(data-label); color: var(--tf-ink-3); }
+  table.stack tr { display: block; border-bottom: 1px solid var(--tf-rule); padding: 8px 0; }
+  table.stack td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 2px 8px; overflow-wrap: anywhere; }
+  table.stack td::before { content: attr(data-label); flex-shrink: 0; color: var(--tf-ink-3); }
 }
 
 .docs-prose p, .docs-prose li { max-width: 68ch; }
@@ -103,10 +112,10 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 .docs-prose ul { list-style: disc; }
 .docs-prose ol { list-style: decimal; }
 .docs-prose li { margin: 4px 0; }
-.docs-prose code:not(.mono) { font-family: var(--tf-font-mono); font-size: 0.9em; background: var(--tf-sunken); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.docs-prose code:not(.mono) { font-family: var(--tf-font-mono); font-size: 0.9em; line-height: 1; /* the line height must not change when the font arrives */ background: var(--tf-bench); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
 /* Long identifiers (env var names, URLs) must wrap rather than widen the page at 320 px (AC-07). */
 .docs-prose table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 16px 0; }
-.docs-prose th, .docs-prose td { border-bottom: 1px solid var(--tf-border); padding: 8px; text-align: left; vertical-align: top; }
+.docs-prose th, .docs-prose td { border-bottom: 1px solid var(--tf-rule); padding: 8px; text-align: left; vertical-align: top; }
 .docs-prose .table-wrap { overflow-x: auto; }
 
 /* Public display type (redesign spec §6.2). */
@@ -126,6 +135,19 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 .tape-range::-moz-range-thumb { box-sizing: border-box; width: 12px; height: 26px; background: var(--tf-tape); border: 1.5px solid var(--tf-ink); border-radius: 2px; }
 @media (forced-colors: active) { .tape-range { appearance: auto; } .tape-range::-webkit-slider-thumb { appearance: auto; } }
 
+/* MO-09: hover and press. MO-12: the selected row's wash. Background and border only, so text contrast never dips. */
+.btn, .field, nav a, summary { transition: background-color var(--tf-dur-hover) var(--tf-ease-out), border-color var(--tf-dur-hover) var(--tf-ease-out); }
+[role="treeitem"], table.data tbody tr { transition: background-color var(--tf-dur-quick) var(--tf-ease-out); }
+/* Trace rows outside the viewport skip layout and paint, so opening 5,000 spans stays quick (spec §16). They stay in the page, in find and in the accessibility tree. */
+[role="treeitem"] { content-visibility: auto; contain-intrinsic-height: auto 20px; }
+@media (max-width: 767px) { [data-testid="trace.waterfall"] > [role="treeitem"] { contain-intrinsic-height: auto 36px; } }
+/* MO-15: dialogs, drawer, sheet and Jump travel 12 px on entry; closing is immediate so Escape answers at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  dialog[open] { transition: transform var(--tf-dur-panel) var(--tf-ease-out); }
+  @starting-style { dialog[open] { transform: translateY(12px); } }
+}
+
 /* MO-01: spans arrive along the time axis in start order; 900 ms in total (560 ms on phones), transform and opacity only. */
 .hero-anim .bar { animation: tf-arrive 420ms var(--tf-ease-out) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
 @media (max-width: 639px) { .hero-anim .bar { animation-duration: 280ms; animation-delay: calc(var(--i, 0) * 35ms); } }
@@ -134,10 +156,23 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .hero-anim .bar { animation: none; } }
 
 /* MO-04: elbow connectors draw after the rows have moved. */
-.tf-elbow { transform-origin: top; animation: tf-elbow 240ms var(--tf-ease-out) 540ms backwards; }
+.tf-elbow { transform-origin: top; animation: tf-elbow var(--tf-dur-move) var(--tf-ease-out) 540ms backwards; }
 @keyframes tf-elbow { from { transform: scaleY(0); } }
 [data-testid="home.problem.rows"] { --indent: 14px; }
 @media (min-width: 768px) { [data-testid="home.problem.rows"] { --indent: 24px; } }
 }
 /* The sticky public header never covers an anchor target or a focused element (redesign spec §11.1). */
 html:has([data-site-header]) { scroll-padding-top: 80px; }
+
+/* Without JavaScript (AC-24). Streamed pages arrive in a hidden element at the end of body and a script moves them into place.
+   Show that element where it lands: over the app shell's empty main column, or below the demo header. */
+@media (scripting: none) {
+  [data-testid="state.loading"] { display: none; }
+  @layer base { body > div[hidden][id^="S:"]:has(h1) { display: block !important; } } /* same layer as the reset's [hidden] rule, which is !important */
+  body > div[id^="S:"] { min-width: 0; max-width: 72rem; padding: 24px 16px; }
+  body:not(:has([data-testid="shell.rail"])) > div[id^="S:"] { margin-inline: auto; }
+  body:has([data-testid="shell.rail"]) { display: grid; grid-template-columns: minmax(0, 1fr); }
+  body:has([data-testid="shell.rail"]) > div { grid-area: 1 / 1; }
+  body:has([data-testid="shell.rail"]) > div[id^="S:"] { max-width: none; margin-top: 57px; }
+}
+@media (scripting: none) and (min-width: 1024px) { body:has([data-testid="shell.rail"]) > div[id^="S:"] { margin-left: 232px; padding-inline: 32px; } }

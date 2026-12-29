@@ -75,17 +75,17 @@ export function SpanInspector({ traceBase, traceId, selected, liteSpan, fullSpan
   const full = fullSpan !== null || detail !== null;
 
   return (
-    <aside aria-labelledby="inspector-h" className="border-t-2 border-ink bg-paper px-1 py-3 max-md:px-4" data-testid="trace.inspector" aria-busy={loading}>
+    <aside aria-labelledby="inspector-h" className="border-t-2 border-ink bg-paper px-1 py-3 [overflow-wrap:anywhere] max-md:px-4" data-testid="trace.inspector" aria-busy={loading}>
       <div className="flex items-start justify-between gap-2">
-        <h2 id="inspector-h" tabIndex={-1} className="m-0 break-words text-lg font-bold [font-stretch:108%]" data-testid="trace.inspector.title"><bdi>{heading}</bdi></h2>
-        <button type="button" className="btn inline-flex items-center gap-1 px-2 py-1 text-sm" onClick={onClose} data-testid="trace.inspector.close"><Icon name="close" size={16} />Close</button>
+        <h2 id="inspector-h" tabIndex={-1} className="m-0 min-w-0 text-lg font-bold [font-stretch:108%]" data-testid="trace.inspector.title"><bdi>{heading}</bdi></h2>
+        <button type="button" className="btn shrink-0" onClick={onClose} data-testid="trace.inspector.close"><Icon name="close" size={16} />Close</button>
       </div>
       <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
         <Badge tone={span.status.code === "error" ? "error" : span.status.code === "ok" ? "ok" : "neutral"}>status: {span.status.code}</Badge>
         <span className="text-ink-3">kind: {span.kind}</span>
         <span className="text-ink-3">service: <bdi>{span.service_name}</bdi></span>
       </p>
-      {span.status.message && <p className="mt-1 break-words text-sm" data-testid="trace.inspector.status-message">Status message: <bdi>{span.status.message}</bdi></p>}
+      {span.status.message && <p className="mt-1 text-sm" data-testid="trace.inspector.status-message">Status message: <bdi>{span.status.message}</bdi></p>}
       {span.quality.negative_duration && <p role="status" className="mt-2 flex items-center gap-1.5 text-sm"><Icon name="clock-skew" size={16} />Negative duration: clock skew between emitter and recorder.</p>}
       {span.quality.truncated && <p role="status" className="mt-2 flex items-center gap-1.5 text-sm"><Icon name="warning" size={16} />Some values were truncated at ingestion.</p>}
 
@@ -95,7 +95,7 @@ export function SpanInspector({ traceBase, traceId, selected, liteSpan, fullSpan
         <dt className="text-ink-3">Start</dt><dd className="m-0">{formatTimestampUTC(span.start_unix_nano)}</dd>
         <dt className="text-ink-3">End</dt><dd className="m-0">{formatTimestampUTC(span.end_unix_nano)}</dd>
         <dt className="text-ink-3">Duration</dt><dd className="m-0">{formatDuration(span.duration_nano)}{span.quality.zero_duration ? " (zero duration)" : ""}</dd>
-        <dt className="text-ink-3">Scope</dt><dd className="m-0">{scope ? `${scope.name}${scope.version ? ` ${scope.version}` : ""}` : "—"}</dd>
+        <dt className="text-ink-3">Scope</dt><dd className="m-0">{scope ? <><bdi>{scope.name}</bdi>{scope.version && <> <bdi>{scope.version}</bdi></>}</> : "—"}</dd>
         {span.trace_state && <><dt className="text-ink-3">Trace state</dt><dd className="m-0 break-all mono">{span.trace_state}</dd></>}
       </dl>
 
@@ -114,7 +114,7 @@ export function SpanInspector({ traceBase, traceId, selected, liteSpan, fullSpan
             {(span.events ?? []).length === 0 ? <p className="m-0 text-sm text-ink-3">None.</p> : (
               <ul className="m-0 list-none space-y-3 p-0">
                 {span.events!.map((e, i) => (
-                  <li key={i} className="text-sm"><p className="m-0 font-medium">{e.name} <span className="font-normal text-ink-3">at {formatTimestampUTC(e.time_unix_nano)}</span></p><Attrs list={e.attributes} />{e.dropped_attributes_count ? <p className="m-0 text-xs text-ink-3">{e.dropped_attributes_count} attributes dropped</p> : null}</li>
+                  <li key={i} className="text-sm"><p className="m-0 font-medium"><bdi>{e.name}</bdi> <span className="font-normal text-ink-3">at {formatTimestampUTC(e.time_unix_nano)}</span></p><Attrs list={e.attributes} />{e.dropped_attributes_count ? <p className="m-0 text-xs text-ink-3">{e.dropped_attributes_count} attributes dropped</p> : null}</li>
                 ))}
               </ul>
             )}

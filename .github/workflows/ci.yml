@@ -191,7 +191,7 @@ jobs:
           docker compose -f compose.yaml -f compose.ci.yaml up -d --wait trace-api
           set -a; . ./.env; set +a
           pnpm install --frozen-lockfile
-          pnpm -C apps/web exec playwright install --with-deps chromium
+          pnpm -C apps/web exec playwright install --with-deps chromium firefox webkit
           TRACE_API_URL=http://127.0.0.1:18080 pnpm -C apps/web test:e2e
       - name: State coverage on the test-only fixture API (redesign spec §19.2)
         run: pnpm -C apps/web test:states

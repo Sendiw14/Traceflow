@@ -19,14 +19,14 @@ export default function DemoLayout({ children }: { children: React.ReactNode }) 
       <header className="border-b border-rule bg-paper">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <Wordmark />
-          <nav aria-label="Demo">
-            <ul className="m-0 flex list-none flex-wrap items-center gap-1 p-0 text-sm">
+          <nav aria-label="Demo" className="max-sm:-mx-1.5 max-sm:w-full">
+            <ul className="m-0 flex list-none flex-wrap items-center gap-1 p-0 text-sm max-sm:gap-0">
               {([["/demo#overview", "Overview"], ["/demo#services", "Services"], ["/demo#traces", "Traces"]] as const).map(([href, label]) => (
-                <li key={href}><Link href={href} className="block rounded-[6px] px-3 py-2 text-ink-2 no-underline hover:bg-bench">{label}</Link></li>
+                <li key={href}><Link href={href} className="block rounded-control px-3 py-2 max-sm:px-1.5 max-[359px]:px-1 text-ink-2 no-underline hover:bg-bench">{label}</Link></li>
               ))}
-              <li aria-hidden="true" className="mx-1 h-5 border-l border-rule" />
-              <li><Link href="/docs" className="block rounded-[6px] px-3 py-2 text-ink-2 no-underline hover:bg-bench">Docs</Link></li>
-              <li><a href={GITHUB} className="block rounded-[6px] px-3 py-2 text-ink-2 no-underline hover:bg-bench">GitHub</a></li>
+              <li aria-hidden="true" className="mx-1 h-5 border-l border-rule max-sm:hidden" />
+              <li><Link href="/docs" className="block rounded-control px-3 py-2 max-sm:px-1.5 max-[359px]:px-1 text-ink-2 no-underline hover:bg-bench">Docs</Link></li>
+              <li><a href={GITHUB} className="block rounded-control px-3 py-2 max-sm:px-1.5 max-[359px]:px-1 text-ink-2 no-underline hover:bg-bench">GitHub</a></li>
             </ul>
           </nav>
         </div>

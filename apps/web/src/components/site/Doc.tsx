@@ -16,7 +16,7 @@ export function DocArticle({ path, title, lead, toc, children }: { path: string;
       <article className="min-w-0 max-w-3xl" data-testid="docs.article">
         <h1 className="m-0 text-[clamp(1.75rem,3.2vw,2.5rem)] font-bold leading-tight [font-stretch:110%] [text-wrap:balance]">{title}</h1>
         <p className="mt-3 max-w-[72ch] text-lg leading-relaxed text-ink-2">{lead}</p>
-        <details className="mt-4 border-y border-rule py-2 lg:hidden"><summary className="cursor-pointer text-sm font-medium">On this page</summary>
+        <details className="mt-4 border-y border-rule lg:hidden"><summary className="cursor-pointer py-2 text-sm font-medium">On this page</summary>
           <TocList toc={toc} /></details>
         <div className="docs-prose mt-6 text-[1.0625rem] leading-relaxed">{children}</div>
         <nav aria-label="Previous and next" className="mt-12 flex justify-between gap-4 border-t-2 border-ink pt-4" data-testid="docs.prevnext">

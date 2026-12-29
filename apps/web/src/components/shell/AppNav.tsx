@@ -26,12 +26,12 @@ export function AppNav({ collapsed = false, onNavigate }: { collapsed?: boolean;
         return (
           <li key={item.href} className="group relative">
             <Link href={item.href} aria-current={current ? "page" : undefined} onClick={onNavigate}
-              className={`flex min-h-10 items-center gap-3 rounded-[6px] px-3 py-2 no-underline ${collapsed ? "justify-center px-0" : ""} ${current ? "bg-wash font-semibold text-ink shadow-[inset_3px_0_0_var(--tf-ink)]" : "text-ink-2 hover:bg-bench"}`}>
+              className={`flex min-h-10 items-center gap-3 rounded-control px-3 py-2 no-underline ${collapsed ? "justify-center px-0" : ""} ${current ? "bg-wash font-semibold text-ink shadow-[inset_3px_0_0_var(--tf-ink)]" : "text-ink-2 hover:bg-bench"}`}>
               <Icon name={item.icon} size={20} />
               <span className={collapsed ? "sr-only" : ""}>{item.label}</span>
             </Link>
             {collapsed && (
-              <span aria-hidden="true" className="pointer-events-none absolute left-full top-1/2 z-[var(--tf-z-popover)] ml-2 hidden -translate-y-1/2 whitespace-nowrap rounded-[6px] border border-rule bg-paper px-2 py-1 text-sm shadow-[var(--tf-shadow-overlay)] group-focus-within:block group-hover:block">{item.label}</span>
+              <span aria-hidden="true" className="pointer-events-none absolute left-full top-1/2 z-[var(--tf-z-popover)] ml-2 hidden -translate-y-1/2 whitespace-nowrap rounded-control border border-rule bg-paper px-2 py-1 text-sm shadow-[var(--tf-shadow-overlay)] group-focus-within:block group-hover:block">{item.label}</span>
             )}
           </li>
         );

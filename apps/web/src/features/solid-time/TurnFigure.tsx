@@ -111,11 +111,11 @@ export function TurnFigure({ layout, t, frame, timeMs, title, hover, onHover, cl
         })}
         {dim && <span className="absolute -translate-x-1/2 whitespace-nowrap bg-paper px-1 font-semibold" style={at({ u: (dim.from.u + dim.to.u) / 2 + dim.tick.u * 14, v: (dim.from.v + dim.to.v) / 2 + dim.tick.v * 14 + 8 })}>{formatMs(dim.ms)}</span>}
         {cutTop && timeMs !== undefined && (
-          <span className="absolute whitespace-nowrap rounded-[2px] border border-ink bg-tape px-1 py-0.5 font-semibold text-ink"
+          <span className="absolute whitespace-nowrap rounded-bar border border-ink bg-tape px-1 py-0.5 font-semibold text-ink"
             style={{ ...at(cutTop), transform: `translate(${-100 * Math.min(1, Math.max(0, timeMs / layout.spanMs))}%, -100%)` }}>{timeMs.toFixed(1)} ms</span>
         )}
         {hovered && (
-          <span className="absolute z-10 whitespace-nowrap rounded-[2px] border border-ink bg-paper px-2 py-1.5 text-ink" style={{ ...at(hovered.label), transform: "translate(12px, -130%)" }}>
+          <span className="absolute z-10 whitespace-nowrap rounded-bar border border-ink bg-paper px-2 py-1.5 text-ink" style={{ ...at(hovered.label), transform: "translate(12px, -130%)" }}>
             <b>{hovered.service}</b> {hovered.span.name} {formatMs(hovered.durMs)}
           </span>
         )}

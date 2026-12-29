@@ -57,7 +57,7 @@ export function Features() {
           <div className="mt-6 flex flex-col items-start" aria-hidden="true">
             {SERVICES.map((s, i) => (
               <div key={s} className="contents">
-                <span className="rounded-[2px] px-5 py-2.5 text-lg font-bold text-paper" style={{ background: serviceColorVar(s), marginLeft: `${i * 26}%` }}>{s}</span>
+                <span className="rounded-bar px-5 py-2.5 text-lg font-bold text-paper" style={{ background: serviceColorVar(s), marginLeft: `${i * 26}%` }}>{s}</span>
                 {PARALLEL_EDGES[i] && (
                   <span className="flex h-12 items-end border-b-2 border-l-2 border-ink pb-1 pl-3 text-sm font-medium" style={{ marginLeft: `calc(${i * 26}% + 24px)`, width: "26%", marginBottom: "-22px" }}>{pairsText(PARALLEL_EDGES[i].pairs)}</span>
                 )}

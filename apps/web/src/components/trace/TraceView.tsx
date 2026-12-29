@@ -67,7 +67,7 @@ export function TraceView({ traceBase, traceId, spans, resources, scopes, detail
   const recent = lastReceivedAt !== null && BigInt(generatedAt) - BigInt(lastReceivedAt) < 60_000_000_000n;
   useEffect(() => {
     if (!recent) return;
-    const id = setInterval(() => { if (!document.hidden) startRefresh(() => router.refresh()); }, 10_000);
+    const id = setInterval(() => { if (!document.hidden && navigator.onLine) startRefresh(() => router.refresh()); }, 10_000);
     return () => clearInterval(id);
   }, [recent, router]);
 
@@ -109,6 +109,8 @@ export function TraceView({ traceBase, traceId, spans, resources, scopes, detail
 
   const onRow = (i: number) => {
     const r = rows[i]!;
+    const caret = window.getSelection(); // the empty caret a click leaves in a row makes Chromium lay out every row when 5,000 expand
+    if (caret?.isCollapsed) caret.removeAllRanges();
     moveFocus(r.node.id);
     if (r.node.span) { select(r.node.id); if (phone) setSheet(true); } else toggle(r.node.id, !r.expanded);
   };
@@ -171,8 +173,8 @@ export function TraceView({ traceBase, traceId, spans, resources, scopes, detail
         </button>
         {view !== "table" && (
           <>
-            <button type="button" className="btn inline-flex items-center gap-1" onClick={() => setExpanded(parentIds(roots))}><Icon name="expand-all" size={16} />Expand all</button>
-            <button type="button" className="btn inline-flex items-center gap-1" onClick={() => setExpanded(new Set())}><Icon name="collapse-all" size={16} />Collapse all</button>
+            <button type="button" className="btn inline-flex items-center gap-1" onClick={() => setExpanded(parentIds(roots))}><Icon name="expand-all" size={16} /><span className="max-md:sr-only">Expand all</span></button>
+            <button type="button" className="btn inline-flex items-center gap-1" onClick={() => setExpanded(new Set())}><Icon name="collapse-all" size={16} /><span className="max-md:sr-only">Collapse all</span></button>
           </>
         )}
         {outside && <button type="button" className="btn" onClick={showSpan} data-testid="trace.show-span">Show this span</button>}
@@ -192,7 +194,7 @@ export function TraceView({ traceBase, traceId, spans, resources, scopes, detail
       </div>
       {phone && (
         <dialog ref={sheetRef} aria-label="Span details" onCancel={(e) => { e.preventDefault(); closeSheet(); }} onClose={() => sheet && closeSheet()}
-          className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-[10px] border border-rule bg-paper p-0 pb-[env(safe-area-inset-bottom)] shadow-[var(--tf-shadow-overlay)] backdrop:bg-ink/30">
+          className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-overlay border border-rule bg-paper p-0 pb-[env(safe-area-inset-bottom)] shadow-[var(--tf-shadow-overlay)] backdrop:bg-ink/30">
           {inspector}
         </dialog>
       )}

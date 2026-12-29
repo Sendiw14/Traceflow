@@ -55,10 +55,10 @@ export function Jump() {
   return (
     <>
       <button type="button" className="btn" onClick={show} aria-keyshortcuts="Control+K Meta+K" data-testid="shell.jump">
-        <Icon name="jump" size={16} />Jump<kbd className="ml-1 rounded-sm border border-rule px-1 text-xs text-ink-3 max-md:hidden">Ctrl K</kbd>
+        <Icon name="jump" size={16} />Jump<kbd className="ml-1 rounded-bar border border-rule px-1 text-xs text-ink-3 max-md:hidden">Ctrl K</kbd>
       </button>
       <dialog ref={dialog} aria-labelledby={`${listId}-h`} onCancel={(e) => { e.preventDefault(); setOpen(false); }} onClose={() => setOpen(false)}
-        className="m-auto mt-[12vh] w-[min(560px,calc(100vw-32px))] rounded-[10px] border border-rule bg-paper p-0 shadow-[var(--tf-shadow-overlay)] backdrop:bg-ink/30" data-testid="shell.jump-dialog">
+        className="m-auto mt-[12vh] w-[min(560px,calc(100vw-32px))] rounded-overlay border border-rule bg-paper p-0 shadow-[var(--tf-shadow-overlay)] backdrop:bg-ink/30" data-testid="shell.jump-dialog">
         <div className="p-4">
           <h2 id={`${listId}-h`} className="m-0 mb-2 text-base font-semibold">Jump to</h2>
           <label htmlFor={`${listId}-in`} className="sr-only">Page, service or trace ID</label>
@@ -75,7 +75,7 @@ export function Jump() {
           <ul id={listId} role="listbox" aria-label="Jump targets" className="m-0 mt-2 max-h-[50vh] list-none overflow-y-auto p-0">
             {options.map((o, i) => (
               <li key={o.id} id={`${listId}-${i}`} role="option" aria-selected={i === cur} onMouseDown={(e) => e.preventDefault()} onClick={() => go(o)}
-                className={`flex cursor-pointer items-center justify-between gap-3 rounded-[6px] px-3 py-2 ${i === cur ? "bg-wash outline outline-2 -outline-offset-2 outline-ink" : ""}`}>
+                className={`flex cursor-pointer items-center justify-between gap-3 rounded-control px-3 py-2 ${i === cur ? "bg-wash outline outline-2 -outline-offset-2 outline-ink" : ""}`}>
                 <span className="min-w-0 truncate"><bdi>{o.label}</bdi></span><span className="shrink-0 text-xs text-ink-3">{o.hint}</span>
               </li>
             ))}

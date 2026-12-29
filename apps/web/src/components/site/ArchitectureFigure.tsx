@@ -17,8 +17,8 @@ export function ArchitectureFigure({ className = "" }: { className?: string }) {
           const last = i === NODES.length - 1, edge = i === NODES.length - 2;
           return (
             <li key={n.name} className={`relative flex min-w-0 pl-9 @4xl:block @4xl:pl-0 @4xl:pt-12 ${last ? "@4xl:flex-[0.8]" : edge ? "pb-24 @4xl:flex-[1.45] @4xl:pb-0" : "pb-12 @4xl:flex-1 @4xl:pb-0"}`}>
-              {!last && <span aria-hidden="true" className="absolute bottom-0 left-[9px] top-2 w-0.5 bg-ink @4xl:bottom-auto @4xl:left-2 @4xl:right-0 @4xl:top-[27px] @4xl:h-0.5 @4xl:w-auto" />}
-              <span aria-hidden="true" className={`absolute left-0 top-0.5 h-5 w-5 border-2 border-ink @4xl:top-[18px] ${last ? "bg-paper" : "bg-ink"}`} />
+              {!last && <span aria-hidden="true" className="tf-mark absolute bottom-0 left-[9px] top-2 w-0.5 bg-ink @4xl:bottom-auto @4xl:left-2 @4xl:right-0 @4xl:top-[27px] @4xl:h-0.5 @4xl:w-auto" />}
+              <span aria-hidden="true" className={`absolute left-0 top-0.5 h-5 w-5 border-2 border-ink @4xl:top-[18px] ${last ? "bg-paper" : "tf-mark bg-ink"}`} />
               <div className="min-w-0 @4xl:pr-5">
                 <p className="m-0 text-lg font-bold leading-tight">{n.name}</p>
                 <p className="m-0 mt-1 text-sm leading-snug text-ink-2">{n.note}</p>

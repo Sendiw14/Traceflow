@@ -38,7 +38,7 @@ export function SpanRecords() {
                   style={{ left: `calc(${depth - 2} * var(--indent) + 5px)`, width: "calc(var(--indent) - 9px)", bottom: "50%", height: `calc(${i - parent} * 100% - 12px)` }} />
               )}
               <span className="flex min-w-0 items-center gap-2">
-                <span aria-hidden="true" className="h-5 w-2.5 shrink-0 rounded-[2px]" style={{ background: serviceColorVar(span.service) }} />
+                <span aria-hidden="true" className="tf-mark h-5 w-2.5 shrink-0 rounded-bar" style={{ background: serviceColorVar(span.service) }} />
                 <b className="shrink-0 font-semibold">{span.service}</b><span className="truncate">{span.name}</span>
               </span>
               <span className="text-right font-semibold md:order-last">{formatMs(span.durMs)}</span>

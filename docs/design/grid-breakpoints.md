@@ -2,6 +2,8 @@
 
 **Status:** DRAFT 0.1.0 (2026-11-22) · **Owner:** Sonnet · **Spec:** §9.4 (360 / 375 / 768 / 1024 / 1440)
 
+> **Current rules (Solid Time):** the built breakpoints are 640, 768 and 1024 px, plus 1180 (home chapter ruler) and 1320 (trace inspector beside the waterfall). Sizes tested are those in redesign spec §14, by `prototypes/r8/sweep.mjs sizes`. Where the M1 text below differs, the redesign spec wins.
+
 ## Breakpoints (min-width, mobile-first)
 | Name | Width | Test viewport(s) | Columns | Margin | Gutter | Max content |
 | --- | --- | --- | --- | --- | --- | --- |

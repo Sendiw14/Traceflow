@@ -35,3 +35,18 @@ test("invalid trace id shows the 404 view without calling the API", async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
   expect(seen.some((u) => u.includes("/v1/"))).toBe(false); // BFF-only; nothing to observe browser-side, kept as a guard
 });
+
+test("AC-15: text does not shift when the fonts arrive late", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "the Layout Instability API is Chromium only");
+  await page.route("**/*.woff2", async (r) => { await new Promise((done) => setTimeout(done, 600)); await r.continue(); });
+  await page.addInitScript(() => {
+    const w = window as unknown as { __cls: number };
+    w.__cls = 0;
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) w.__cls += (e as unknown as { value: number }).value; }).observe({ type: "layout-shift", buffered: true });
+  });
+  for (const p of ["/", "/docs/deployment", "/docs/instrumentation"]) {
+    await page.goto(p);
+    await page.waitForTimeout(1300);
+    expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls), p).toBeLessThanOrEqual(0.02);
+  }
+});

@@ -10,7 +10,7 @@ function Links({ path }: { path: string }) {
       {DOCS_PAGES.map((p) => (
         <li key={p.href}>
           <Link href={p.href} aria-current={path === p.href ? "page" : undefined}
-            className={`block rounded-[6px] px-3 py-2 no-underline ${path === p.href ? "bg-wash font-semibold text-ink shadow-[inset_3px_0_0_var(--tf-ink)]" : "text-ink-2 hover:bg-bench"}`}>
+            className={`block rounded-control px-3 py-2 no-underline ${path === p.href ? "bg-wash font-semibold text-ink shadow-[inset_3px_0_0_var(--tf-ink)]" : "text-ink-2 hover:bg-bench"}`}>
             {p.label}
           </Link>
         </li>

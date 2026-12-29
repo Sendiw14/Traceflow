@@ -10,17 +10,17 @@ const TOC = [{ id: "local", title: "Local stack" }, { id: "config", title: "Conf
 
 export default function Deployment() {
   return (
-    <DocArticle path="/docs/deployment" title="Deployment" lead="The tested way to run TRACEFLOW is the local Docker Compose stack. A single-server operator configuration exists and has been validated, but it has not been deployed anywhere." toc={TOC}>
+    <DocArticle path="/docs/deployment" title="Deployment" lead="The tested way to run TRACEFLOW is the local Docker Compose stack. A single-server operator configuration exists. It has been validated, but not deployed anywhere." toc={TOC}>
       <H2 id="local">Local stack</H2>
-      <p><code>compose.yaml</code> defines these services: <code>postgres</code> (PostgreSQL 18.7), <code>trace-api</code>, <code>web</code>, <code>collector</code> (OpenTelemetry Collector contrib 0.165.0), the demo services <code>gateway</code>, <code>orders</code> and <code>inventory</code>, a <code>traffic</code> generator, and a one-shot <code>load</code> service. Setup steps are in <Link href="/docs/getting-started">Getting started</Link>.</p>
+      <p><code>compose.yaml</code> defines <code>postgres</code> (PostgreSQL 18.7), <code>trace-api</code>, <code>web</code>, <code>collector</code> (OpenTelemetry Collector contrib 0.165.0), the demo services <code>gateway</code>, <code>orders</code> and <code>inventory</code>, a <code>traffic</code> generator, and a one-shot <code>load</code> service. Setup steps are in <Link href="/docs/getting-started">Getting started</Link>.</p>
       <ul>
         <li>Only <code>web</code> is published, on <code>127.0.0.1:3000</code>. The networks <code>app</code>, <code>ingest</code>, <code>data</code> and <code>demo</code> are internal.</li>
-        <li>PostgreSQL is only on the <code>data</code> network. The web service is never on the <code>data</code> or <code>ingest</code> networks.</li>
+        <li>PostgreSQL is only on the <code>data</code> network. The web service joins neither <code>data</code> nor <code>ingest</code>.</li>
         <li>The web, trace-api, Collector and demo containers run with a read-only root filesystem and <code>no-new-privileges</code>.</li>
       </ul>
       <H2 id="config">Configuration</H2>
       <p><code>make env</code> creates <code>.env</code> from <code>.env.example</code>, filling every empty secret with random hex (<code>openssl rand -hex 32</code>). It never overwrites an existing file; move <code>.env</code> aside to regenerate the local secrets. The variables are:</p>
-      <div className="table-wrap"><table>
+      <div className="table-wrap" role="region" aria-label="Environment variables" tabIndex={0}><table>
         <caption className="sr-only">Environment variables</caption>
         <thead><tr><th scope="col">Variable</th><th scope="col">Meaning</th></tr></thead>
         <tbody>

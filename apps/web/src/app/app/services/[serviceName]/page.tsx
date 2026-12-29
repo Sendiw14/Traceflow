@@ -42,7 +42,7 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
       <div data-testid="service">
         <PageHeader title={name} />
         {r.error.code === "not_found" ? (
-          <div role="status" className="rounded-md border border-dashed border-control bg-paper p-6" data-state="empty-nodata" data-testid="service.not-found">
+          <div role="status" className="rounded-control border border-dashed border-edge bg-paper p-6" data-state="empty-nodata" data-testid="service.not-found">
             <p className="font-medium">No such service.</p>
             <p className="mt-1 text-sm text-ink-2">“{name}” has never been observed in retained data.</p>
             <p className="mt-3"><Link href="/app/services" className="btn">Back to services</Link></p>

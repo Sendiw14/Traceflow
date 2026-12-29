@@ -19,7 +19,7 @@ export default function DocsHome() {
       <p>Then open <code>http://127.0.0.1:3000/app</code>. The full walkthrough, including generating sample traces, is in <Link href="/docs/getting-started">Getting started</Link>.</p>
       <H2 id="status">What exists today</H2>
       <p>TRACEFLOW V1 is in development. This table is the honest state of the repository.</p>
-      <div className="table-wrap"><table>
+      <div className="table-wrap" role="region" aria-label="Implementation status" tabIndex={0}><table>
         <caption className="sr-only">Implementation status</caption>
         <thead><tr><th scope="col">Part</th><th scope="col">State</th></tr></thead>
         <tbody>

@@ -14,9 +14,9 @@ Pass 1 inspected the full R3 set at 375, 768 and 1440 px (14 states). Pass 2 is 
 | R3-04 | all | hostile | major | A bidirectional override in telemetry could reorder surrounding text (spec §18) | telemetry text in `<bdi>` (row names, services, H1, inspector heading, status message) | pass 2; states spec asserts `h1 bdi` |
 | R3-05 | 768, 1440 | default, clock-skew | minor | Ruler labels collided (four 1-2-5 ticks on a narrow plot; the last label flipped onto its neighbour) | tick count by width (3 phone, 4 tablet, 6 wide); no label in the last 10 % of the plot | pass 2, `clock-skew-1440.png` |
 | R3-06 | all | any | blocker (axe) | Row `aria-label` reordered the visible text (WCAG 2.5.3 label in name) | name comes from visible content; screen-reader-only "error" and duration | `a11y.spec.ts` green |
-| R3-07 | 375 | any | minor, open | Toolbar takes four rows of buttons on phones; first data row starts far down the page | open: compact phone toolbar with the app shell at R4 (D-11, D-13) | — |
-| R3-08 | 375–1440 | not-found, error | minor, open | Not-found and error states still use the pre-redesign look | open: system views at R5 (§12.15) | — |
-| R3-09 | 1440 | no selection | polish, open | Empty inspector column is a large blank area | open: consider a short "how to read this" note at R4 | — |
+| R3-07 | 375 | any | minor, closed | Toolbar takes four rows of buttons on phones; first data row starts far down the page | fixed at R8: buttons show icons only under 768 px (names kept for screen readers) and the strip label has its own line | `trace-view.spec.ts`, first view at 360 |
+| R3-08 | 375–1440 | not-found, error | minor, closed | Not-found and error states still use the pre-redesign look | fixed at R5: system views redesigned | `states.spec.ts` |
+| R3-09 | 1440 | no selection | polish, closed | Empty inspector column is a large blank area | fixed at R4: the empty column says how to fill it | first view at 1440 |
 
 ## R7 — public home (2026-12-30)
 
@@ -34,3 +34,23 @@ Three passes over the page at 320, 360, 375, 768, 1024, 1440 and 1920 px plus in
 | R7-08 | phones | major | Layout shift 0.03: the headline rewrapped when Archivo arrived | Fallback faces with wide-text metrics | `home.spec.ts` late font |
 | R7-09 | all | major | An error in the walkthrough took the whole page down | Its own error boundary with the still version | `home.spec.ts` forced error |
 | R7-10 | all | minor | Home prefetched the demo's chart code (16 KB) | No prefetch for `/demo` links on public pages | `perf.mjs` |
+
+## R8 hardening (2026-12-30)
+Author review again; no second reviewer was available. "Also in R0" means the baseline build does the same, checked side by side.
+
+| ID | Width | Severity | Finding | Fix | Re-check |
+|---|---|---|---|---|---|
+| R8-01 | all | major | Forced colours erased waterfall bars, service marks, playheads and plot points | `.tf-mark` keeps its colour; current page gets an outline | `states.spec.ts` |
+| R8-02 | all | major | Without JavaScript, app and demo pages stayed on the loading skeleton (also in R0) | CSS shows the streamed content under `scripting: none` | `shell.spec.ts` (AC-24) |
+| R8-03 | 412 and other phones | major | Layout shift up to 0.32 when the font arrived, because rows wrapped at another point | Fixed rows on phones for the demo header, page header, trace summary and strip; four sentences reworded | `fontswap.mjs`, 11 widths |
+| R8-04 | 375 | major | One very long service name pushed every value of the phone tables out of view (also in R0) | Fixed table layout; names wrap | `states.spec.ts` |
+| R8-05 | 1440 | major | One very long service name pushed the other columns of the services table out of view (also in R0) | Name columns wrap; numbers stay on one line | `states.spec.ts` |
+| R8-06 | all | major | A trace that refreshes itself was replaced by the browser's error page when the network dropped (also in R0) | Automatic refresh waits while offline | `shell.spec.ts`, `breakit.mjs` |
+| R8-07 | 1440 | major | Expanding 5,000 spans took 464 to 560 ms | Rows outside the window skip layout; row text computed once | `scale.mjs` |
+| R8-08 | 1440 | minor | Sorting 200 rows rendered every cell again, slower than R0 | Rows are memoised | `scale.mjs` |
+| R8-09 | phones | major | The span inspector's Close button could be pushed off by a long span name | Names wrap; the button keeps its size | `states.spec.ts` |
+| R8-10 | all | minor | Right-to-left override characters in names reversed text around them | Names are isolated | `states.spec.ts` |
+| R8-11 | all | minor | The settings confirmation sat in the corner and said "1 days" | Centred; correct wording | `states.spec.ts` |
+| R8-12 | 375, 1440 | minor | "p95 (previous period)" left the chart's gutter under wide text spacing | Short end label; the legend keeps the full name | `sweep.mjs sizes` |
+| R8-13 | 768 to 1024 | polish, open | Wide tables scroll sideways inside their own area | Kept: the page itself never scrolls sideways | `sweep.mjs sizes` |
+| R8-14 | phones | polish, open | The trace summary is taller, since dates have their own line | Kept: this is what removed R8-03 there | first view at 360 |

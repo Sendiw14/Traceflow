@@ -110,3 +110,12 @@ test("M-10: rows from an automatic refresh wait behind 'N new traces'; the user 
   await expect(more).toHaveCount(0);
   expect(await recent.getByTestId("traces.list.row").count()).toBeGreaterThanOrEqual(Math.min(before, 20));
 });
+
+test("a click on a row leaves no empty text caret (it makes expanding 5,000 rows three times slower)", async ({ page }) => {
+  const r = await page.request.post("http://127.0.0.1:18181/__scenario", { data: { name: "spans-1000" } });
+  await page.goto(`/app/traces/${(await r.json()).focus}`);
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("treeitem").nth(2).click();
+  await expect(page.getByRole("treeitem").nth(2)).toHaveAttribute("aria-selected", "true");
+  expect(await page.evaluate(() => window.getSelection()!.type)).toBe("None");
+});

@@ -107,6 +107,51 @@ test("hostile telemetry renders as inert text", async ({ page }) => {
   for (const h of await page.getByTestId("trace.waterfall.row").evaluateAll((rs) => rs.map((r) => r.getBoundingClientRect().height))) expect(h).toBeLessThan(48);
 });
 
+test("hostile and very long names never push a page or the phone inspector sideways", async ({ page }) => {
+  const focus = await scenario(page, "hostile");
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const p of ["/app", "/app/traces", `/app/traces/${focus}`, "/app/services", "/app/map", "/app/analytics", "/demo", `/demo/traces/${focus}`]) {
+      await page.goto(p);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${p} @${width}`).toBeLessThanOrEqual(0);
+      // One long name must not push the other columns of a table out of view either.
+      if (p === "/app/services" || p === "/app/map") expect(await page.locator("main table").evaluateAll((ts) => ts.map((t) => t.scrollWidth - t.parentElement!.clientWidth).filter((d) => d > 1)), `tables on ${p} @${width}`).toEqual([]);
+    }
+  }
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(`/app/traces/${focus}`);
+  await page.waitForLoadState("networkidle");
+  await page.getByTestId("trace.next-error").click();
+  await page.getByTestId("trace.next-error").click();
+  await page.getByRole("button", { name: "Details" }).click();
+  const sheet = page.getByRole("dialog", { name: "Span details" });
+  await expect(sheet.getByTestId("trace.inspector.close")).toBeInViewport({ ratio: 1 });
+  expect(await sheet.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("forced colours: waterfall bars, service marks and the current page stay visible", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  const focus = await scenario(page, "hostile");
+  await page.goto(`/app/traces/${focus}`);
+  const [bar, canvas] = await page.getByTestId("trace.waterfall.bar").first().evaluate((e) => [getComputedStyle(e).backgroundColor, getComputedStyle(document.body).backgroundColor]);
+  expect(bar).not.toBe(canvas);
+  await expect(page.locator('nav a[aria-current="page"]').first()).toHaveCSS("outline-style", "solid");
+});
+
+test("settings: the confirmation dialog is centred, says 1 day, and Cancel is focused first", async ({ page }) => {
+  await scenario(page, "rejected");
+  await page.goto("/app/settings");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Retention (days)").fill("1");
+  await page.getByRole("button", { name: "Save retention" }).click();
+  const dialog = page.getByTestId("settings.confirm");
+  await expect(dialog.getByRole("heading")).toHaveText("Reduce retention to 1 day?");
+  await expect(page.getByTestId("settings.confirm.cancel")).toBeFocused();
+  const box = (await dialog.boundingBox())!, view = page.viewportSize()!;
+  expect(Math.abs(box.x + box.width / 2 - view.width / 2)).toBeLessThan(10);
+  expect(box.y).toBeGreaterThan(50);
+});
+
 test("settings: read-only, failed retention run", async ({ page }) => {
   await scenario(page, "read-only");
   await page.goto("/app/settings");
@@ -120,4 +165,28 @@ test("rejected spans: onboarding warns per reason with advice", async ({ page })
   await scenario(page, "rejected");
   await page.goto("/app/onboarding");
   for (const r of ["invalid_id", "invalid_timestamp", "invalid_span", "conflicting_replay", "trace_span_limit"]) await expect(page.getByTestId(`onboarding.reject.${r}`)).toBeVisible();
+});
+
+test("MO-18: the first connection closes the break symbol once per browser session; reduced motion stays still", async ({ page, browser }) => {
+  const record = () => {
+    const w = window as unknown as { __runs: number };
+    w.__runs = 0;
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...a) { if (this.tagName === "rect") w.__runs++; return animate.apply(this, a); };
+  };
+  const runs = (p: Page) => p.evaluate(() => (window as unknown as { __runs: number }).__runs);
+  await scenario(page, "baseline");
+  await page.addInitScript(record);
+  await page.goto("/app/onboarding");
+  await expect(page.getByTestId("onboarding.status.connected")).toBeVisible();
+  await expect.poll(() => runs(page)).toBe(1);
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  expect(await runs(page)).toBe(0);
+  const still = await browser.newPage({ reducedMotion: "reduce" });
+  await still.addInitScript(record);
+  await still.goto("http://127.0.0.1:3200/app/onboarding");
+  await still.waitForLoadState("networkidle");
+  expect(await runs(still)).toBe(0);
+  await still.close();
 });

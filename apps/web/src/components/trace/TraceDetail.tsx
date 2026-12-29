@@ -36,7 +36,7 @@ export async function TraceDetail({ traceId, spanParam, traceBase, listHref, lis
       <div data-testid="trace">
         <PageHeader title={`Trace ${traceId.slice(0, 8)}…`} />
         {r.error.code === "not_found" ? (
-          <div role="status" className="rounded-md border border-dashed border-control bg-paper p-6" data-state="empty-nodata" data-testid="trace.not-found">
+          <div role="status" className="rounded-control border border-dashed border-edge bg-paper p-6" data-state="empty-nodata" data-testid="trace.not-found">
             <p className="font-medium">Trace not found.</p>
             <p className="mt-1 text-sm text-ink-2">It may not have arrived yet, may be outside retention, or the ID is wrong.</p>
             <p className="mt-3 flex gap-3"><Link href={listHref} className="btn">Back to {listLabel}</Link></p>
@@ -62,14 +62,14 @@ export async function TraceDetail({ traceId, spanParam, traceBase, listHref, lis
         <Freshness updated={formatClock(t.freshness.generated_at)} lastSpan={t.freshness.last_span_received_at ? formatClock(t.freshness.last_span_received_at) : null} polling={false} />
       </PageHeader>
 
-      <dl className="mb-4 flex flex-wrap gap-x-8 gap-y-3 border-y border-rule py-3 text-sm" data-testid="trace.summary">
-        <div className="min-w-0 basis-full"><dt className="text-xs text-ink-3">Trace ID</dt><dd className="m-0 flex flex-wrap items-center gap-2"><span className="mono break-all" data-testid="trace.id">{traceId}</span><CopyButton value={traceId} label="trace ID" testId="trace.copy-id" /></dd></div>
+      <dl className="mb-4 flex flex-wrap gap-x-8 gap-y-3 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 border-y border-rule py-3 text-sm" data-testid="trace.summary">
+        <div className="col-span-2 min-w-0 basis-full"><dt className="text-xs text-ink-3">Trace ID</dt><dd className="m-0 flex flex-wrap items-center gap-2 max-sm:flex-col max-sm:items-start"><span className="mono break-all" data-testid="trace.id">{traceId}</span><CopyButton value={traceId} label="trace ID" testId="trace.copy-id" /></dd></div>
         <div><dt className="text-xs text-ink-3">Duration ({sum.duration.basis === "root_span" ? "root span" : "estimate"})</dt><dd className="m-0 text-xl font-bold [font-stretch:108%]" data-testid="trace.duration">{traceDuration(sum)}</dd></div>
         <div><dt className="text-xs text-ink-3">Status</dt><dd className="m-0 pt-1">{sum.error_span_count > 0 ? <Badge tone="error">Error · {sum.error_span_count} span{sum.error_span_count === 1 ? "" : "s"}</Badge> : <Badge tone="neutral">No error spans</Badge>}</dd></div>
         <div><dt className="text-xs text-ink-3">Spans</dt><dd className="m-0 pt-1">{formatCount(sum.span_count)}</dd></div>
-        <div><dt className="text-xs text-ink-3">Start (UTC)</dt><dd className="m-0 pt-1">{formatTimestampUTC(sum.start_unix_nano)}</dd></div>
-        <div><dt className="text-xs text-ink-3">End (UTC)</dt><dd className="m-0 pt-1">{endNs !== null ? formatTimestampUTC(endNs) : "—"}</dd></div>
-        <div className="min-w-0"><dt className="text-xs text-ink-3">Services</dt><dd className="m-0 pt-1 [overflow-wrap:anywhere]">{sum.service_names.map((n, i) => <span key={n}>{i > 0 && ", "}<bdi>{n}</bdi></span>)}{sum.service_count > sum.service_names.length ? ` +${sum.service_count - sum.service_names.length}` : ""}</dd></div>
+        <div className="max-sm:col-span-2"><dt className="text-xs text-ink-3">Start (UTC)</dt><dd className="m-0 pt-1">{formatTimestampUTC(sum.start_unix_nano)}</dd></div>
+        <div className="max-sm:col-span-2"><dt className="text-xs text-ink-3">End (UTC)</dt><dd className="m-0 pt-1">{endNs !== null ? formatTimestampUTC(endNs) : "—"}</dd></div>
+        <div className="min-w-0 max-sm:col-span-2"><dt className="text-xs text-ink-3">Services</dt><dd className="m-0 pt-1 [overflow-wrap:anywhere]">{sum.service_names.map((n, i) => <span key={n}>{i > 0 && ", "}<bdi>{n}</bdi></span>)}{sum.service_count > sum.service_names.length ? ` +${sum.service_count - sum.service_names.length}` : ""}</dd></div>
       </dl>
 
       <div data-testid="trace.notices" className="mb-3">

@@ -56,7 +56,7 @@ export default async function OnboardingPage() {
 
       <Panel title="Collector configuration" id="cfg" testId="onboarding.collector-config">
         <p className="mt-0 text-sm text-ink-2">This is the exact Collector configuration the local stack runs (<code className="mono">infra/otel/collector.yaml</code>). If your Collector runs outside the TRACEFLOW Compose network, change the host in <code className="mono">traces_endpoint</code> (<code className="mono">http://trace-api:4318/v1/traces</code>) to an address where trace-api&apos;s port 4318 is reachable from that Collector. It sends binary Protobuf over OTLP/HTTP and removes common secret-bearing attributes before storage.</p>
-        <pre tabIndex={0} className="max-h-96 overflow-auto rounded-md bg-sunken p-3 text-[13px]" aria-label="Collector configuration YAML"><code className="mono">{COLLECTOR_YAML}</code></pre>
+        <pre tabIndex={0} className="max-h-96 overflow-auto rounded-control bg-bench p-3 text-[13px]" aria-label="Collector configuration YAML"><code className="mono">{COLLECTOR_YAML}</code></pre>
         <p className="mt-2"><CopyButton value={COLLECTOR_YAML} label="configuration" testId="onboarding.config.copy" /></p>
       </Panel>
 

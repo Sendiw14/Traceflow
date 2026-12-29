@@ -92,7 +92,7 @@ export function TraceTable({ initial, nextCursor, query, caption, rangeQuery = "
       </span>) },
     { id: "svc", header: "Services", className: "max-md:order-5", sort: (t) => t.service_count, cell: (t) => (
       <span className="flex flex-wrap gap-1">
-        {t.service_names.slice(0, 4).map((s) => <span key={s} className="rounded-[2px] bg-bench px-1.5 text-xs max-md:bg-transparent max-md:px-0 max-md:text-ink-3"><bdi>{s}</bdi></span>)}
+        {t.service_names.slice(0, 4).map((s) => <span key={s} className="rounded-bar bg-bench px-1.5 text-xs max-md:bg-transparent max-md:px-0 max-md:text-ink-3"><bdi>{s}</bdi></span>)}
         {t.service_count > Math.min(4, t.service_names.length) && <span className="text-xs text-ink-3">+{t.service_count - Math.min(4, t.service_names.length)}</span>}
       </span>) },
     { id: "dur", header: "Duration (bar: vs longest loaded)", align: "num", className: "max-md:order-2 max-md:basis-full", sort: (t) => parseNanos(t.duration.value_nano, { signed: true }), cell: (t) => {
@@ -102,7 +102,7 @@ export function TraceTable({ initial, nextCursor, query, caption, rangeQuery = "
         <span className="flex items-center justify-end gap-2 max-md:justify-start">
           {v >= 0n && longest > 0n && (
             <span className="relative h-2 w-24 shrink-0 max-md:flex-1 md:w-20" aria-hidden="true">
-              <span className={`absolute inset-y-0 left-0 rounded-[2px] ${est ? "border border-dashed border-ink-2" : t.error_span_count > 0 ? "bg-fault" : "bg-ink-2"}`}
+              <span className={`absolute inset-y-0 left-0 rounded-bar ${est ? "border border-dashed border-ink-2" : t.error_span_count > 0 ? "tf-mark bg-fault" : "tf-mark bg-ink-2"}`}
                 style={{ width: `max(2px, ${(Number(v) / Number(longest)) * 100}%)` }} />
             </span>
           )}
@@ -127,7 +127,7 @@ export function TraceTable({ initial, nextCursor, query, caption, rangeQuery = "
           ) : (
             <p className="text-sm text-ink-3" data-testid="traces.pager.end">No more traces in this window.</p>
           )}
-          {error && <p role="alert" className="text-sm text-error">{error}</p>}
+          {error && <p role="alert" className="text-sm text-fault">{error}</p>}
           <p role="status" className="sr-only">{announce}</p>
         </div>
       )}

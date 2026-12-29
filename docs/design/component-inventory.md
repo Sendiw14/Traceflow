@@ -1,7 +1,9 @@
 # TRACEFLOW — Component Inventory (M1-D3)
 
 **Status:** DRAFT 0.1.0 (2026-11-22) · **Owner:** Sonnet · **Spec:** §8.3
-Scope rule (spec §8.3): no abstractions beyond usage. Each component below is used by ≥ 1 route in `page-matrix.md`; ones used once are marked **(single-use, inline until reused)**. Nothing is built; all test status **NOT TESTED**. Data contracts reference `api/openapi.yaml` schema names.
+Scope rule (spec §8.3): no abstractions beyond usage. Each component below is used by ≥ 1 route in `page-matrix.md`; ones used once are marked **(single-use, inline until reused)**. Data contracts reference `api/openapi.yaml` schema names.
+
+> **M1 plan.** The components are built in `apps/web/src/components` and `src/features/home`, and some names differ from this list. Shared ones: `ui.tsx` (page header, badge, notice, states), `SortableTable`, `TraceTable`, `ServicesTable`, `EdgeTable`, `Scope`, `FilterDisclosure`, `CopyButton`, `charts/`, `map/`, `trace/`, `shell/` (app rail, drawer, Jump), `site/` and `icons/Icon`. Styles and states follow the redesign spec §13.
 
 **Conventions.** Props are listed as `name: type` (TypeScript-level contract; generated API types are consumed, never redefined). `state` = visual/behavioral states. Every interactive component supports: `default, hover, focus-visible, active, disabled` unless noted. Focus ring per tokens. Test ID root = `data-testid` base. Perf/anim impact: **L**ow / **M**edium / **H**igh (per `motion-spec.md` budgets).
 

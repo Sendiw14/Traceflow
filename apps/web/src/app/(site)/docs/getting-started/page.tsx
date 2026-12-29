@@ -14,7 +14,7 @@ export default function GettingStarted() {
       <H2 id="prereq">Prerequisites</H2>
       <ul>
         <li>Docker with the Compose plugin (<code>docker compose</code>).</li>
-        <li><code>make</code> and <code>openssl</code>: <code>make env</code> uses <code>openssl rand</code> to create the service token.</li>
+        <li><code>make</code> and <code>openssl</code> (<code>make env</code> uses it to create the service token).</li>
         <li>Git, to clone <a href={GITHUB}>the repository</a>.</li>
       </ul>
       <H2 id="install">Install and start</H2>

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useMemo, useState } from "react";
+import { memo, type ReactNode, useMemo, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
 
 export interface Column<T> {
@@ -17,6 +17,17 @@ export interface Column<T> {
 }
 
 type Dir = "asc" | "desc";
+
+/** Memoised: sorting moves rows without rendering their cells again (redesign spec §16, 200 rows). */
+const Row = memo(function Row<T>({ row, columns, testId, className }: { row: T; columns: Column<T>[]; testId: string; className?: string }) {
+  return (
+    <tr data-testid={testId} className={className}>
+      {columns.map((c) => (
+        <td key={c.id} data-label={c.header} className={`${c.align === "num" ? "num" : ""} ${c.hideBelowLg ? "max-lg:sr-only" : ""} ${c.className ?? ""}`}>{c.cell(row)}</td>
+      ))}
+    </tr>
+  );
+}) as <T>(p: { row: T; columns: Column<T>[]; testId: string; className?: string }) => ReactNode;
 
 /** Native <table>; sortable headers are buttons with aria-sort. Sorts only the rows passed in. */
 export function SortableTable<T>({ caption, columns, rows, rowKey, testId, rowTestId, initial, layout = "stack", rowClassName, theadClassName }: {
@@ -57,11 +68,7 @@ export function SortableTable<T>({ caption, columns, rows, rowKey, testId, rowTe
         </thead>
         <tbody>
           {sorted.map((r) => (
-            <tr key={rowKey(r)} data-testid={rowTestId} className={rowClassName}>
-              {columns.map((c) => (
-                <td key={c.id} data-label={c.header} className={`${c.align === "num" ? "num" : ""} ${c.hideBelowLg ? "max-lg:sr-only" : ""} ${c.className ?? ""}`}>{c.cell(r)}</td>
-              ))}
-            </tr>
+            <Row key={rowKey(r)} row={r} columns={columns} testId={rowTestId} className={rowClassName} />
           ))}
         </tbody>
       </table>

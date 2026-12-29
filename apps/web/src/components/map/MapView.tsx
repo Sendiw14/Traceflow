@@ -6,7 +6,7 @@ import { EdgeTable } from "@/components/EdgeTable";
 import { Icon } from "@/components/icons/Icon";
 import { edgeEvidenceText, edgeKey, edgesOf } from "@/lib/edges";
 import { formatCount, formatFraction, shortId } from "@/lib/format";
-import { edgeWidth, layoutGraph, nearest, NODE_H, NODE_W, type Dir } from "@/lib/graph-layout";
+import { edgeWidth, layoutGraph, nearest, NODE_H, NODE_W, volumeBucket, type Dir } from "@/lib/graph-layout";
 import type { Schemas } from "@/lib/server/data";
 import { serviceColorVar } from "@/lib/service-color";
 
@@ -105,7 +105,7 @@ export function MapView({ nodes, edges }: { nodes: S[]; edges: E[] }) {
               <button type="button" className="btn" onClick={() => zoomBy(1.25)} aria-label="Zoom in" title="Zoom in"><Icon name="zoom-in" size={20} /></button>
               <button type="button" className="btn" onClick={fit}><Icon name="fit" size={16} />Fit</button>
               <button type="button" className="btn" popoverTarget="map-pan"><Icon name="pan" size={16} />Move view</button>
-              <div id="map-pan" popover="auto" className="m-0 rounded-[10px] border border-rule bg-paper p-2 shadow-[var(--tf-shadow-overlay)] [position-area:bottom]">
+              <div id="map-pan" popover="auto" className="m-0 rounded-overlay border border-rule bg-paper p-2 shadow-[var(--tf-shadow-overlay)] [position-area:bottom]">
                 <div className="grid grid-cols-3 gap-1" role="group" aria-label="Move view">
                   <span /><button type="button" className="btn" onClick={() => panBy(0, 60)} aria-label="Move view up" title="Up"><Icon name="chevron" size={16} style={{ transform: "rotate(-90deg)" }} /></button><span />
                   <button type="button" className="btn" onClick={() => panBy(60, 0)} aria-label="Move view left" title="Left"><Icon name="previous" size={16} /></button><span />
@@ -117,7 +117,7 @@ export function MapView({ nodes, edges }: { nodes: S[]; edges: E[] }) {
             </div>
             <div ref={view} role="listbox" tabIndex={0} aria-label="Service dependency graph. Arrow keys move between services, Enter selects, Escape clears, plus and minus zoom, 0 resets."
               aria-activedescendant={focus ? idx(focus) : undefined} onKeyDown={onKey}
-              className="relative overflow-hidden rounded-[6px] border border-edge bg-bench" style={{ height: VIEW_H }} data-testid="map.graph">
+              className="relative overflow-hidden rounded-control border border-edge bg-bench" style={{ height: VIEW_H }} data-testid="map.graph">
               <svg aria-hidden="true" className="absolute inset-0 h-full w-full">
                 <defs>
                   <marker id="map-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--tf-ink-2)" /></marker>
@@ -146,9 +146,9 @@ export function MapView({ nodes, edges }: { nodes: S[]; edges: E[] }) {
                   <div key={n.id} id={idx(n.id)} role="option" aria-selected={selNode === n.id} data-testid="map.node"
                     onClick={() => { origin.current = view.current; setFocus(n.id); selectNode(n.id); }}
                     title={compact ? n.id : undefined}
-                    className={`absolute flex cursor-pointer flex-col justify-center rounded-[6px] border bg-paper text-[13px] leading-tight ${compact ? "overflow-visible p-0" : "py-1.5 pl-4 pr-3"} ${noServer ? "border-dashed border-edge" : "border-edge"} ${selNode === n.id ? "bg-wash outline outline-2 outline-ink" : ""} ${focus === n.id ? "ring-2 ring-ink ring-offset-2 ring-offset-bench" : ""}`}
-                    style={{ left: p.x - pw / 2, top: p.y - ph / 2, width: pw, height: ph, boxShadow: `inset 4px 0 0 ${serviceColorVar(n.id)}` }}>
-                    {compact && focus === n.id && <span aria-hidden="true" className="absolute bottom-full left-0 z-[var(--tf-z-popover)] mb-1 whitespace-nowrap rounded-[6px] border border-rule bg-paper px-2 py-0.5 shadow-[var(--tf-shadow-overlay)]"><bdi>{n.id}</bdi></span>}
+                    className={`absolute flex cursor-pointer flex-col justify-center rounded-control border bg-paper text-[13px] leading-tight ${compact ? "overflow-visible p-0" : "py-1.5 pl-4 pr-3"} ${noServer ? "border-dashed border-edge" : "border-edge"} ${selNode === n.id ? "bg-wash outline outline-2 outline-ink" : ""} ${focus === n.id ? "ring-2 ring-ink ring-offset-2 ring-offset-bench" : ""}`}
+                    style={{ left: p.x - pw / 2, top: p.y - ph / 2, width: pw, height: ph, borderWidth: volumeBucket(s.server.request_count), boxShadow: `inset 4px 0 0 ${serviceColorVar(n.id)}` }}>
+                    {compact && focus === n.id && <span aria-hidden="true" className="absolute bottom-full left-0 z-[var(--tf-z-popover)] mb-1 whitespace-nowrap rounded-control border border-rule bg-paper px-2 py-0.5 shadow-[var(--tf-shadow-overlay)]"><bdi>{n.id}</bdi></span>}
                     <span className={`flex items-center gap-1 font-semibold ${compact ? "sr-only" : ""}`}><span className="min-w-0 truncate"><bdi>{n.id}</bdi></span>{err && <><Icon name="error" size={16} className="shrink-0 text-fault" /><span className="sr-only">has errors</span></>}</span>
                     <span className={`text-ink-3 ${compact ? "sr-only" : ""}`}>{noServer ? "no server spans" : `${formatCount(s.server.request_count)} req · ${formatFraction(s.server.error_fraction)}`}</span>
                   </div>
@@ -156,7 +156,7 @@ export function MapView({ nodes, edges }: { nodes: S[]; edges: E[] }) {
               })}
             </div>
             <ul className="m-0 mt-2 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 text-sm text-ink-3" aria-label="Legend" data-testid="map.legend">
-              <li>Plate: coloured edge = service; dashed border = no server spans; <Icon name="error" size={16} className="inline-block align-[-3px] text-fault" /> = error rate above 0</li>
+              <li>Plate: coloured edge = service; border thickness = requests (1 px &lt;10, 2 px &lt;100, 3 px &lt;1000, 4 px ≥1000); dashed border = no server spans; <Icon name="error" size={16} className="inline-block align-[-3px] text-fault" /> = error rate above 0</li>
               <li>Edge: arrow = caller → callee; width = trace count (log scale); dashed = not a client/server pair; red dashes = error pairs ({errorEdges} edge{errorEdges === 1 ? "" : "s"})</li>
             </ul>
           </div>

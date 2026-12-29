@@ -60,3 +60,16 @@ Rows are defined in redesign spec §7.2. Images are in `docs/testing/screenshots
 | MO-05, MO-06 | Bars move on tab change and rescale from time zero on scale change; axis labels change at once | `state-request-*.png`, `state-same-scale-*.png`; `home.spec.ts` (bar under 5% at the same scale) |
 | MO-07 | Bars gather into service nodes, then edges draw; reversible. Phones, short windows, reduced motion and no script get two still figures | `home.spec.ts` (progress 0 to 1, still version) |
 | MO-08 | Playhead follows scroll position, no smoothing. Below 1180 px: a progress line and a "Sections" list | `home.spec.ts` (position, `aria-current`, Escape) |
+
+## 8. Solid Time catalogue, app and shared rows (R8, 2026-12-30)
+Checked by `apps/web/prototypes/r8/motion.mjs`: no transform animation or transition runs on 14 routes under reduced motion, during load or scripted use; repeated input, resizing, and back and forward leave the right end state.
+
+| ID | As built | Evidence |
+| --- | --- | --- |
+| MO-09 | Border and background change in 180 ms; buttons move down 1 px while pressed (not under reduced motion). Text colour does not animate, so contrast never dips | `motion.mjs`; axe on 74 scans |
+| MO-12 | Row background in 150 ms. The playhead moves at once; axis, row order and scroll stay put. The phone sheet follows MO-15 | `trace-view.spec.ts`; `motion.mjs` |
+| MO-15 | Dialog, drawer, sheet and Jump travel 12 px on entry in 260 ms. They close at once, with no exit animation, so Escape answers immediately. No fade | `motion.mjs` |
+| MO-16 | Values change in place with no motion; new rows wait behind "N new traces" | `states/trace-view.spec.ts` (M-10) |
+| MO-17 | "Copied" for 2 s, announced; no motion | `docs.spec.ts`, `truth.spec.ts` |
+| MO-18 | Once per browser session the break symbol closes into a bar; the text appears immediately | `states/states.spec.ts` (MO-18) |
+| MO-10, 11, 13, 14, 19 | **Not built.** Page changes, view switch, zoom, expand and loading to content are instant, which is also their reduced-motion form | — |

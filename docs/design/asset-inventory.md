@@ -1,7 +1,9 @@
 # TRACEFLOW — Asset Inventory and Provenance (M1-D3)
 
-**Status:** DRAFT 0.1.0 (2026-11-22) · **Owner:** Sonnet · **Spec:** §9.1
-Rule: every shipped asset has provenance, licence, hash, and an owner. No asset is imported yet; **all rows NOT YET IMPORTED/AUTHORED**. Licence texts below are from the author's knowledge, **NOT VERIFIED against upstream in this session** (no network fetch); verification is a gate at import (M5) with the reviewer.
+**Status:** checked at R8 (2026-12-30) · **Spec:** §9.1, redesign spec §9
+Rule: every shipped asset has provenance, licence, hash, and an owner.
+
+**What ships is the second table (ST-01 to ST-08).** The first table is the 2026-11-22 plan and is kept for its history only: none of its rows was imported or drawn under that name. The fonts, icons, mark and social image were replaced by ST rows, and the home and architecture drawings are built by code from captured demo traces.
 
 | ID | Asset | Type | Source / provenance | Licence | Redistribution in repo | Hash/version | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |

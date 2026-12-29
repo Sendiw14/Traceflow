@@ -37,7 +37,7 @@ export function Histogram({ bins, title, caption }: { bins: Bin[]; title: string
           <div className="relative h-[180px] pb-6" aria-hidden="true">
             <div className="flex h-full items-end gap-[2px] border-b border-edge">
               {bins.map((b, i) => (
-                <div key={b.lower} className={`min-w-0 flex-1 rounded-t-[2px] ${idx === i ? "bg-ink" : "bg-ink-2"}`} style={{ height: `${(b.count / max) * 100}%` }} />
+                <div key={b.lower} className={`tf-mark min-w-0 flex-1 rounded-t-bar ${idx === i ? "bg-ink" : "bg-ink-2"}`} style={{ height: `${(b.count / max) * 100}%` }} />
               ))}
             </div>
             <span className="absolute bottom-0 left-0 text-xs text-ink-3">{formatDuration(bins[0]?.lower ?? "0")}</span>

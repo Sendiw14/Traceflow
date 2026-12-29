@@ -1,7 +1,30 @@
 # TRACEFLOW — Accessibility Matrix (M1-D3)
 
 **Status:** DRAFT 0.1.0 (2026-11-22) · **Owner:** Sonnet · **Target:** WCAG 2.2 Level AA (NFR-04, AC-A11Y-01/02), manual + automated
-**Honesty:** Nothing is implemented; every "Verification" is a plan. All results **NOT TESTED**. Automated tools (axe) cover roughly a third of WCAG issues; manual keyboard + screen-reader passes are mandatory evidence. No "accessible" claim is made until those pass. Screen readers to test at M6: VoiceOver+Safari (macOS, iOS), NVDA+Firefox/Chrome (Windows); TalkBack spot-check.
+**Honesty:** sections 1 onward are the M1 plan; section 0 has current results. No conformance claim is made. Automated tools find only part of WCAG issues, and no screen-reader pass has been done.
+
+## 0. Results at R8 (2026-12-30)
+| Check | Result | Evidence |
+| --- | --- | --- |
+| axe, WCAG 2.0 to 2.2 A and AA, 22 routes and 15 states (dialogs, sheet, Jump, menus, errors, hostile data) at 375 and 1440 | PASS, 0 violations in 74 scans | `prototypes/r8/sweep.mjs axe`; `a11y.spec.ts` in three engines |
+| Keyboard: J-02, J-03, J-04 | PASS | `journeys.spec.ts`, `ui-acceptance.mjs keyboard` |
+| Forced colours: bars, service marks, playhead, current page, focus | PASS after a fix (bars and marks used to disappear) | `states.spec.ts`; `sweep.mjs vision` |
+| Grayscale, protanopia, deuteranopia, tritanopia, on trace view, charts and map | PASS: errors have an icon and a word, services have names | `sweep.mjs vision` |
+| Reduced motion on 14 routes | PASS | `prototypes/r8/motion.mjs` |
+| Reflow at 320 px, 200% zoom, WCAG text spacing | PASS | `sweep.mjs sizes` |
+| VoiceOver, NVDA | **NOT TESTED** | script below |
+
+### VoiceOver script (about 20 minutes, Safari on macOS)
+Turn VoiceOver on with Cmd+F5. VO means Ctrl+Option. Write down what you hear wherever it differs.
+
+1. **Home `/`.** VO+A reads the page. Expect one level 1 heading, and "View these spans as a table" as a disclosure that opens a real table. Move the Time slider: after about half a second it should say how many spans are open, once.
+2. **`/app/traces`.** Tab twice: "Skip to results". Press it, then open the rotor (VO+U) and choose Tables. The caption, sort state and row links ("Trace …, started …") should be read.
+3. **Open an error trace.** Press "Next error span". Expect the span name, "error", its service and duration, its level, and expanded or collapsed. Use Up, Down, Left and Right. Enter should fill the inspector; Escape should clear it and stay in the tree.
+4. **Tree and Table views.** The pressed state should be said. In Table, "Inspect span …" should be a button.
+5. **`/app/map`.** The graph should be one stop with a name. Arrow keys should say each service. The edge table should give the same facts.
+6. **`/app/analytics`.** "View as table" should give the chart's numbers. Arrow keys on a chart should read one bucket at a time.
+7. **`/app/settings`.** Lower the retention, press Save. The dialog should say its title, and focus should be on Cancel. Escape should return to Save.
+8. **iPhone, `/app/traces`.** "Filters" should say collapsed or expanded. Open a trace, then Details: the sheet should be announced and Close should return to the row.
 
 ## 1. Cross-cutting criteria → how TRACEFLOW meets them
 | WCAG 2.2 SC | Requirement | Design decision | Verification |

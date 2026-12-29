@@ -123,10 +123,10 @@ export function TimeSeriesChart({ name, title, caption, series, unit, bucketSeco
           </table>
         </div>
       ) : !hasData ? (
-        <p className="rounded-md bg-sunken p-4 text-sm text-ink-2" data-state="empty-window">No data points in this window for the selected series.</p>
+        <p className="rounded-control bg-bench p-4 text-sm text-ink-2" data-state="empty-window">No data points in this window for the selected series.</p>
       ) : (
         <div role="group" tabIndex={0} aria-label={`${title}. Chart; use arrow keys to step through buckets.`} aria-describedby={`${uid}-readout`} onKeyDown={onKey}
-          onPointerMove={onPointer} onPointerLeave={() => setIdx(null)} className="relative h-[220px] select-none rounded-[6px] pb-7 pl-16 pr-24 pt-2" data-testid={`chart.${name}.plot`}>
+          onPointerMove={onPointer} onPointerLeave={() => setIdx(null)} className="relative h-[220px] select-none rounded-control pb-7 pl-16 pr-24 pt-2" data-testid={`chart.${name}.plot`}>
           <div className="relative h-full">
             {useLog && <span className="absolute -top-1 right-0 -translate-y-full text-xs text-ink-3">log scale</span>}
             {ticks.map((tv) => (
@@ -153,10 +153,10 @@ export function TimeSeriesChart({ name, title, caption, series, unit, bucketSeco
               ))}
             </svg>
             {ends.map((l) => (
-              <span key={l.id} aria-hidden="true" className="absolute left-[calc(100%+8px)] -translate-y-1/2 whitespace-nowrap text-xs font-medium text-ink" style={{ top: `${l.pct}%` }}>{l.label}</span>
+              <span key={l.id} aria-hidden="true" className="absolute left-[calc(100%+8px)] -translate-y-1/2 whitespace-nowrap text-xs font-medium text-ink" style={{ top: `${l.pct}%` }}>{l.label.replace("(previous period)", "prev.") /* the gutter is 88 px; the legend has the full name */}</span>
             ))}
             {idx !== null && times[idx] !== undefined && (
-              <div aria-hidden="true" className="absolute inset-y-0 w-px bg-ink" style={{ left: `${x(times[idx]!)}%` }} />
+              <div aria-hidden="true" className="tf-mark absolute inset-y-0 w-px bg-ink" style={{ left: `${x(times[idx]!)}%` }} />
             )}
           </div>
         </div>
