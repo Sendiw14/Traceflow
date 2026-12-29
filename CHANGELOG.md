@@ -20,5 +20,6 @@ Readiness: (C) integrated functionality — see `docs/testing/release-evidence.m
 - CI: Go (race, PostgreSQL integration, contract + oracle tests, codegen drift), web (lint, typecheck, unit, build), secrets scan, Trivy image/lockfile gate with SBOM, Compose smoke running the README quickstart and Playwright journeys.
 
 ### Security
+- Go 1.27.5 and `golang.org/x/net` 0.64.0 fix CVE-2026-97044, CVE-2026-97048, CVE-2026-97049, CVE-2026-97050 and CVE-2026-97053 in the trace-api and demo images.
 - better-auth's origin/CSRF checks are forced on (they are skipped by default when `NODE_ENV=test`).
 - Known third-party findings: `postgres:18.7` (gosu) and Collector 0.165.0 — see `docs/security/security-testing.md`.

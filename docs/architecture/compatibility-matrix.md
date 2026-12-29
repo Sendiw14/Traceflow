@@ -4,7 +4,7 @@
 
 | Layer | Candidate | Source checked | License | M2 verification | Upgrade owner |
 | --- | --- | --- | --- | --- | --- |
-| Go | 1.27.4; image `golang:1.27.4-alpine@sha256:70bd7dde…` | local `go version` | BSD-3 | **PASS (M2, local)**: vet, `test -race`, build, Docker build | Opus |
+| Go | 1.27.5; image `golang:1.27.5-alpine@sha256:8a75a689…` | go.dev/dl, vuln.go.dev, Docker Hub (2026-12-30) | BSD-3 | **PASS (local, 2026-12-30)**: vet, `test -race`, build, Docker build, govulncheck, Trivy | Opus |
 | PostgreSQL | 18.7, `postgres:18.7@sha256:eb63372c…` | Docker Hub | PostgreSQL | **PASS (M2)**: container healthy, trace-api readiness ping; migrations at M3 | Opus |
 | OTel Collector | contrib 0.165.0, `@sha256:e40d61f1…` | GitHub releases, `components` | Apache-2.0 | **PASS (M2)**: exporter is named `otlp_http` in this release; `sending_queue.batch` accepted by `validate` (negative control with unknown key rejected); container runs. Export to receiver NOT TESTED until M3 | Opus |
 | OTLP proto | v1.11.1 (`go.opentelemetry.io/proto/otlp`; pulls grpc + grpc-gateway transitively) | GitHub releases | Apache-2.0 | **PASS (M3)**: decode/encode tests, real Collector interop | Opus |

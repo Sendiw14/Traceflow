@@ -421,3 +421,22 @@ NOT TESTED: tag path (CI-success gate, GHCR push, draft release) — first exerc
 ## 2026-11-26 — History rewrite: owner is the only contributor
 
 Owner rule: no `Co-Authored-By: Claude` / Anthropic attribution anywhere. 73 of 74 commits carried a trailer, which listed `claude` as a GitHub contributor. All trailers were removed with `git filter-branch --msg-filter`. Verified: same number of commits (75 incl. this prep), identical tree, subject, author and committer dates for every commit, zero trailers left, single identity `68844943+Sendiw14@users.noreply.github.com`. Commit SHAs cited in earlier entries are pre-rewrite; see `sha-map-pre-trailer-rewrite.txt`. GitHub Actions run URLs are unchanged. Rule recorded in `CLAUDE.md`.
+
+## 2026-12-30 — Go security advisories (Trivy gate)
+
+```text
+BASE: 3203fa9 | BRANCH: fix/security-updates | REQUIREMENT: T-17 (supply chain)
+FILES: services/trace-api/{go.mod,go.sum,Dockerfile}, examples/demo-system/{go.mod,go.sum,Dockerfile}, .github/workflows/ci.yml, compatibility-matrix.md, CHANGELOG.md, this log
+SOURCES: vuln.go.dev GO-2026-7037 (CVE-2026-97048), 7038 (97050), 7039 (97049), 7049 (97053) → stdlib fixed 1.27.5; GO-2026-7051 (97044) → stdlib 1.27.5 and golang.org/x/net 0.64.0
+CHANGE: Go 1.27.4 → 1.27.5; x/net 0.63.0 (trace-api) and 0.62.0 (demo) → 0.64.0; demo x/sys 0.50.0, x/text 0.44.0; builder golang:1.27.5-alpine pinned by digest (download approved by the owner)
+RESULTS (local, darwin/arm64 host, linux/arm64 images):
+  before: Trivy 0.76.2 image scan → trace-api 6 HIGH, gateway 6 HIGH, exit 1 each
+  trace-api: gofmt, go vet, go generate drift, go test -race -count=1 ./... (throwaway PostgreSQL 18.7) → PASS, 49 passed, 0 failed, 0 skipped; build PASS
+  demo-system: gofmt, go vet, go build → PASS (module has no tests)
+  govulncheck v1.9.0 ./... (DB 2026-12-16) → both modules: No vulnerabilities found
+  docker build of both images → PASS
+  Trivy 0.76.2, CI options (--severity CRITICAL,HIGH --ignore-unfixed --exit-code 1; DB 2026-12-29) → trace-api 0, gateway 0, fs . 0 (both go.mod files); exit 0 each
+  smoke: trace-api image migrate + healthcheck → PASS; gateway image starts → PASS
+  pnpm audit (report only, not fixed): cross-spawn 7.0.6 (1 critical, 2 high, Windows only, fixed 7.1.1) and minimatch 11.0.9 (1 low, fixed 11.0.10), both through eslint; --prod → no known vulnerabilities
+NOT TESTED: CI run, linux/amd64 images, Compose smoke with demo traffic
+```
