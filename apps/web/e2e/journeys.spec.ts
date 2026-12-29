@@ -7,10 +7,12 @@ test("BFF: the browser never talks to trace-api and the token never reaches the 
   const api = new URL(process.env.TRACE_API_URL!);
   const hosts: string[] = [];
   page.on("request", (r) => hosts.push(new URL(r.url()).host));
-  const html: string[] = [];
-  page.on("response", async (r) => { if (r.request().resourceType() === "document") html.push(await r.text()); });
+  const bodies: Promise<string>[] = [];
+  page.on("response", (r) => { if (r.request().resourceType() === "document") bodies.push(r.text()); });
   for (const p of ["/app", "/app/traces", "/app/map", "/app/settings"]) await page.goto(p);
   expect(hosts).not.toContain(api.host);
+  const html = await Promise.all(bodies); // wait for every page, the last one included
+  expect(html).toHaveLength(4);
   expect(html.some((h) => h.includes(process.env.TRACEFLOW_SERVICE_TOKEN!))).toBe(false);
 });
 
