@@ -28,7 +28,7 @@ Commands run from `apps/web` unless they say otherwise. Results and conditions: 
 | A11Y-REDESIGN-01 | MUST | No axe violations; keyboard journeys | all routes | src/ | AC-05, AC-06 | `sweep.mjs axe`, `test:e2e` | 74 scans | PASS | web |
 | A11Y-REDESIGN-02 | MUST | Forced colours, grayscale, colour vision, reduced motion | all routes | globals.css, tokens.css | AC-10, AC-33 | `sweep.mjs vision`, `motion.mjs` | accessibility-matrix.md §0 | PASS | web |
 | A11Y-REDESIGN-03 | MUST | Screen-reader pass | trace view, map, settings | — | AC-33 | manual script | accessibility-matrix.md §0 | NOT TESTED | web |
-| PERF-REDESIGN-01 | MUST | Lighthouse mobile largest paint | public routes | src/app/layout.tsx | AC-14 | `scripts/lighthouse.sh` | redesign-r8-hardening.md | FAIL | web |
+| PERF-REDESIGN-01 | MUST | Lighthouse mobile largest paint | public routes | src/app/layout.tsx | AC-14 | `scripts/lighthouse.sh` | redesign-r8-hardening.md | FAIL (owner exception, 2026-12-30) | web |
 | PERF-REDESIGN-02 | MUST | JavaScript, CSS, font, layout-shift and interaction budgets | all routes | src/ | AC-14, AC-15, AC-23 | `ui-acceptance.mjs bundle`, `scale.mjs`, `fontswap.mjs` | redesign-r8-hardening.md | PASS | web |
 | SEC-REDESIGN-01 | MUST | Nonce policy, profile gating, no-store, no other origin, inert telemetry | all routes | src/proxy.ts, src/lib/csp.ts | AC-16, 17, 20, 21, 22 | `security`, `profiles`, `smoke`, `states` specs | redesign-r8-hardening.md | PASS | web |
 | SEC-REDESIGN-02 | MUST | Web image has no fixable high or critical finding | apps/web/Dockerfile | apps/web/Dockerfile | AC-26 | Trivy 0.76.2, as in CI | redesign-r8-hardening.md | PASS | web |
