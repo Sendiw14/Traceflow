@@ -1,13 +1,13 @@
 # Solid Time redesign: R8 hardening (gate record and final report)
 
-**Date:** 2026-12-30 · **Branch:** `redesign/r8-hardening` (nothing pushed, merged or deployed) · **Spec:** §14 to 22, 24 to 26
+**Date:** 2026-12-30 · **Branch:** `redesign/r8-hardening` (not pushed, merged or deployed when this record was signed) · **Spec:** §14 to 22, 24 to 26
 
 ## 1. Summary
 The frontend redesign is built through R8. All local suites pass on the final code in three browser engines, against the real local stack. R8 found and fixed 12 faults, 9 of them major.
 
-**The owner signed off R8 on 2026-12-30, with an exception for one missed budget** (Lighthouse largest paint). Still open: visual baselines do not exist, there is no private channel for vulnerability reports, the Go images fail their security scan, and several checks need devices or accounts that were not available. Section 9 lists them all.
+**The owner signed off R8 on 2026-12-30, with an exception for one missed budget** (Lighthouse largest paint). Still open: visual baselines do not exist, there is no private channel for vulnerability reports, and several checks need devices or accounts that were not available. Section 9 lists them all.
 
-**Conditions:** Apple M4, 10 cores, macOS 27.3, Node 24.11.1 (the image uses Node 26). Playwright 1.65.1 with its own Chromium 159, Firefox 159 and WebKit 27.2. Real stack: `compose.yaml` in a separate Colima virtual machine with generated demo traffic. State tests use the fixture API. No CI run covers this code, because nothing was pushed.
+**Conditions:** Apple M4, 10 cores, macOS 27.3, Node 24.11.1 (the image uses Node 26). Playwright 1.65.1 with its own Chromium 159, Firefox 159 and WebKit 27.2. Real stack: `compose.yaml` in a separate Colima virtual machine with generated demo traffic. State tests use the fixture API. No CI run covered this code when the record was signed.
 
 ## 2. Milestones
 | Milestone | Result | Record |
@@ -93,7 +93,7 @@ Limits come from spec §16.
 | AC-26 | PASS | Section 6 |
 | AC-27 | PASS | Claim table in [`r1a`](redesign-r1a-truth-fixes.md); stale status lines corrected at R8 |
 | AC-28 | PASS | [`redesign-review.md`](redesign-review.md): no open blocker or major. The author did every review |
-| AC-29 | **FAIL** | No new dependency. The image scan of the Go services fails, section 6 |
+| AC-29 | PASS | No new dependency. The Go findings are fixed, section 6 |
 | AC-30 | PASS | R0 to R8 approved by the owner; each approval is in its gate record |
 | AC-31 | PASS | [`motion-spec.md`](../design/motion-spec.md) §7 and §8. MO-10, 11, 13, 14 and 19 were not built, so nothing ships without a row |
 | AC-32 | **BLOCKED** | No baselines. They must be drawn on Linux: in CI (a push) or in the Playwright Docker image (a download) |
@@ -107,7 +107,7 @@ Limits come from spec §16.
 | Behind Caddy | PASS: every security header once; 67.6 KB of HTML becomes 23.1 KB (gzip) or 12.2 KB (zstd); the ingest path answers 404 |
 | Container logs | PASS: no errors with a read-only file system |
 | Trivy, web image | PASS after the `Dockerfile` updates busybox (CVE-2026-124747) |
-| Trivy, Go service and demo images, `go.mod` files | **FAIL**: `golang.org/x/net` needs 0.64.0 (CVE-2026-97044); Go needs 1.27.5 (CVE-2026-97048, 97049, 97050, 97053). Not part of the redesign, but it stops CI |
+| Trivy, Go service and demo images, `go.mod` files | PASS after [pull request 19](https://github.com/Sendiw14/Traceflow/pull/19) updates Go to 1.27.5 and `golang.org/x/net` to 0.64.0. Before it: FAIL (CVE-2026-97044, 97048, 97049, 97050, 97053) |
 | `pnpm audit`, shipped packages | PASS: none known |
 | `pnpm audit`, development packages | 4 findings (1 critical, 2 high, 1 low) in the lint tool. The three serious ones affect Windows only. None is in the image |
 
@@ -119,7 +119,7 @@ Limits come from spec §16.
 - **Faults fixed:** R8-01 to R8-12 in [`redesign-review.md`](redesign-review.md). Three of them (no-script pages, long service names, offline refresh) were already in the old version.
 - **Removed:** the old colour and spacing tokens and the utility names built on them. Two functions that only tests use (`selectWindow`, `barGeometry`) stay, because removing them would delete assertions.
 - **Tests:** ten added. None removed, skipped or loosened. Every assertion changed since R0 is in [`contract-changes.md`](../design/contract-changes.md): CC-01 to CC-04.
-- **CI file:** browser jobs now install and run three engines. **NOT TESTED**, because nothing was pushed.
+- **CI file:** browser jobs now install and run three engines. **NOT TESTED** when this record was signed; see section 9.
 
 ## 8. Before and after
 - **Before (R0):** one folder per route in [`screenshots/`](screenshots/).
@@ -130,8 +130,7 @@ Limits come from spec §16.
 | Item | Status | Needs |
 |---|---|---|
 | Approval of the three replaced test IDs (CC-04) | BLOCKED | Owner |
-| Go advisories | FAIL | A separate change to Go 1.27.5 and x/net 0.64.0 |
-| CI on this code, three-engine job included | NOT TESTED | A push |
+| CI on this code, three-engine job included | NOT TESTED when this record was signed | Runs on [pull request 4](https://github.com/Sendiw14/Traceflow/pull/4); every job must pass before the merge |
 | Visual baselines (AC-32) | BLOCKED | CI, or approval to download the Playwright image |
 | Private vulnerability channel; `SECURITY.md` and `CONTRIBUTING.md` (D-15) | BLOCKED | A contact from the owner |
 | Screen reader | NOT TESTED | A person with VoiceOver; the script is ready |
