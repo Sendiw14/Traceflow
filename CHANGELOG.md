@@ -11,6 +11,7 @@ Readiness: (C) integrated functionality — see `docs/testing/release-evidence.m
 - OTLP/HTTP binary Protobuf trace ingest (`POST /v1/traces`, gzip) with spec-conformant 200 / partial success / 400 / 413 / 415 / 429 / 503 responses; success only after the database commit.
 - Storage in PostgreSQL 18 with idempotent replay, first-write-wins conflict handling, per-trace serialized summaries, size limits, Go-side redaction and hourly retention.
 - Query API 1.0.0 (`api/openapi.yaml`): overview, traces with cursor pagination, trace and span detail, services, evidence-only dependency graph, latency series and histogram, ingestion status, settings.
+- Rebuilt public home page, brand files, social image, and per-profile metadata, `robots.txt` and `sitemap.xml` (`TRACEFLOW_PUBLIC_URL`).
 - Web app: editorial site, docs, synthetic `/demo`, and the `/app` diagnostics workspace (overview, traces, waterfall/tree/inspector, services, map with edge table, analytics, onboarding, settings).
 - Operator sign-in with GitHub (numeric-ID allowlist, `__Host-` session cookies, 12 h idle / 7 d absolute), enforced on pages, server actions and every data read.
 - Deployment profiles `local-dev`, `operator-prod`, `public-demo` with server-side gating; `compose.production.yaml` with Caddy TLS.

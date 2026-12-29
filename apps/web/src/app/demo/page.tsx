@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { EdgeTable } from "@/components/EdgeTable";
 import { Freshness } from "@/components/Freshness";
@@ -11,7 +12,7 @@ import { formatClock, formatCount, formatDateTime, formatFraction, formatPercent
 import { parseMinDuration, parseTraceFilters, qs, type SearchParams } from "@/lib/query/params";
 import { getOverview, getService, getServerLatency, listServices, listTraces } from "@/lib/server/data";
 
-export const metadata = { title: "Live demo" };
+export const generateMetadata = () => pageMetadata("/demo", "Live demo", "A read-only demo of TRACEFLOW on synthetic traces: latency, services and recent requests.");
 
 // Calls only endpoints the public-demo profile exposes: overview, server-latency, services, service, traces.
 export default async function DemoPage({ searchParams }: { searchParams: Promise<SearchParams> }) {

@@ -8,7 +8,7 @@ import { getIngestionStatus, listServices } from "@/lib/server/data";
 import { resolveWindow } from "@/lib/time/window";
 import Link from "next/link";
 
-export const metadata = { title: "Services" };
+export const metadata = { title: "Services", description: "Traffic, failures and latency for each observed service." };
 
 export default async function ServicesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;

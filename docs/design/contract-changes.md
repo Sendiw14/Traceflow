@@ -10,3 +10,5 @@
 | CC-03 | R4 | branch `redesign/r4-overview` | `src/lib/format.test.ts` › insufficientReason | `"p95 needs 20 samples; this window has 12"` | `"p95 not shown: 12 samples (needs 20)"` | Spec §5.6 keeps the withheld-percentile pattern "p99 not shown: 12 samples (needs 100)" word for word; same facts, spec wording | Approved by owner 2026-11-30 ("Approve, merge") |
 
 Additions (new assertions, nothing removed): `e2e/truth.spec.ts` (D-02, D-03, D-04, D-12) and `src/lib/operator-status.test.ts` (D-02). New test ID: `settings.operator`. R1b: `e2e/security.spec.ts`, `src/lib/csp.test.ts`.
+
+**R7 (no assertion removed or loosened).** `landing.spec.ts` is unchanged and passes. `sweep.spec.ts` lost its last exception, `KNOWN_SMALL_TEXT` for the old home drawings, so it is stricter. New: `e2e/home.spec.ts`, `src/lib/metadata.test.ts`, `src/features/home/data.test.ts`. `e2e/serve.sh` now isolates each server's environment (variables leaked from one profile to the next) and gives the `public-demo` server a public URL. The docs architecture page's text diagram and its copy button were replaced by the shared drawing; no test referred to them.

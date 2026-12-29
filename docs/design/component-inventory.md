@@ -66,3 +66,16 @@ Command palette / global search overlay: **not built** (spec: only "if actually 
 - Each component: story + state matrix test + axe + keyboard test (Playwright component tests) before use.
 - `DataTable`, `Waterfall`, `SpanTree`, `ServiceGraph`, `TimeSeriesChart` carry the budget gates in `motion-spec.md` §6.
 - No component receives raw `unknown` API data; all API values pass generated types; ns timestamps are `bigint` at the boundary (`parseNanos()` helper, single implementation).
+
+## Home page components (R7, 2026-12-30) — replace `HeroTraceLine`, `JourneyExplorer` and `FeatureShowcase` above
+All live in `apps/web/src/features/home/`. Nothing on the page calls an API; figures come from the captured demo traces in `src/content/demo-traces.ts`.
+
+| Component | Job | Keyboard and semantics | Test IDs |
+| --- | --- | --- | --- |
+| `HeroStage` | The object that turns into the waterfall | Skip first; two native sliders with `aria-valuetext`; table of the same spans below | `home.hero.*` |
+| `SpanRecords` | Nine records by span ID or connected by parent ID | One button; the list order really changes | `home.problem.*` |
+| `RequestChart` | Five captured requests on one chart | Tabs (arrows, Home, End); radio pair for scale | `home.journey.*` |
+| `TraceSpecimen` | The product's own `TraceRows` with local state | Tree keys as in the app; Waterfall, Tree, Table buttons | `home.specimen.<scenario>` |
+| `Walkthrough` | Waterfall gathers into the map | Named image per state; skip link; edge table | `home.walkthrough.*` |
+| `ChapterRuler` | Chapter links over a scroll-length track | `aria-current="location"`; below 1180 px a `details` list that closes on Escape and on a choice | `home.ruler`, `home.ruler.sections` |
+| `FigureBoundary` | Still drawing if a live figure throws | — | — |

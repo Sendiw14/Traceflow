@@ -47,3 +47,16 @@ Pause/stop/hide (WCAG 2.2.2): any motion > 5 s with other content must be pausab
 
 ## 6. Verification plan
 Playwright with `reducedMotion: 'reduce'` and `'no-preference'` on `/` (screenshot parity), trace page (axis position unchanged before/after select: assert bounding boxes), poll refresh (CLS observer = 0), traces list (no row shift when new data announced). Lighthouse lab + 6× throttle trace for hero. All **NOT TESTED**.
+
+## 7. Solid Time catalogue, home page rows (R7, 2026-12-30)
+Rows are defined in redesign spec §7.2. Images are in `docs/testing/screenshots/r7-home/`; tests are in `apps/web/e2e/`. Rows not listed here belong to other milestones.
+
+| ID | As built | Evidence |
+| --- | --- | --- |
+| MO-01 | CSS only. The object's spans arrive along the time axis in start order. Skip, a scroll or a slider ends it. H1, text and buttons never move | `landing.spec.ts` (Skip, reduced motion) |
+| MO-02 | Scroll turns the object until the reader uses the slider or Replay; then only the reader does. Replay takes 450 ms. Reduced motion: two buttons, flat by default | `hero-scroll-25..100-1440.png`; `home.spec.ts` (sliders, scroll) |
+| MO-03 | Native range input; section plane and readout follow with no tween. The readout is announced 600 ms after the last change | `home.spec.ts` (readout at 12.0, 11.9 and 0.0 ms) |
+| MO-04 | The list itself is reordered, so reading order follows; rows then move from their old position | `state-connected-*.png`; `home.spec.ts` (same nine records, both orders) |
+| MO-05, MO-06 | Bars move on tab change and rescale from time zero on scale change; axis labels change at once | `state-request-*.png`, `state-same-scale-*.png`; `home.spec.ts` (bar under 5% at the same scale) |
+| MO-07 | Bars gather into service nodes, then edges draw; reversible. Phones, short windows, reduced motion and no script get two still figures | `home.spec.ts` (progress 0 to 1, still version) |
+| MO-08 | Playhead follows scroll position, no smoothing. Below 1180 px: a progress line and a "Sections" list | `home.spec.ts` (position, `aria-current`, Escape) |

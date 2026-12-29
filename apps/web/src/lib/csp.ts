@@ -38,3 +38,8 @@ export function shouldUpgrade(publicUrl: string | undefined, requestProtocol: st
   if (!publicUrl?.startsWith("https://")) return false;
   return requestProtocol === "https:" || forwardedProto?.split(",")[0]?.trim() === "https";
 }
+
+/** The nonce proxy.ts put in the request's policy, for a script a page renders itself. */
+export function nonceOf(csp: string | null): string | undefined {
+  return csp?.match(/'nonce-([^']+)'/)?.[1];
+}

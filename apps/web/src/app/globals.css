@@ -1,7 +1,14 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
 
+/* Where home scroll stages are pinned (redesign spec §7.3); features/home/use-stage.ts holds the same query. */
+@custom-variant stage (@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) and (scripting: enabled));
+/* Reduced motion or no script: figures start flat and still. */
+@custom-variant still (@media (prefers-reduced-motion: reduce), (scripting: none));
+@custom-variant noscript (@media (scripting: none));
+
 @theme inline {
+  --breakpoint-ruler: 73.75rem; /* from here the eight chapter labels fit on one row */
   /* Solid Time tokens (src/styles/tokens.css). */
   --color-paper: var(--tf-paper);
   --color-bench: var(--tf-bench);
@@ -35,6 +42,10 @@
   --font-serif: var(--tf-font-display);
 }
 
+/* next/font sizes its Arial fallback for regular-width text only, so wide headings rewrapped when Archivo arrived (0.03 layout
+   shift). These two faces join the same fallback family for wide text; ratios measured against Archivo at 105 to 108% and 118 to 125%. */
+@font-face { font-family: "archivo Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 900; font-stretch: 101% 113%; size-adjust: 107%; ascent-override: 82.1%; descent-override: 19.6%; line-gap-override: 0%; }
+@font-face { font-family: "archivo Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 900; font-stretch: 114% 125%; size-adjust: 124%; ascent-override: 70.8%; descent-override: 16.9%; line-gap-override: 0%; }
 html { background: var(--tf-paper); color: var(--tf-ink); font-family: var(--tf-font-sans); }
 /* Tabular figures everywhere: durations, counts, times and tables must align (spec §6.2). */
 body { margin: 0; font-size: 16px; line-height: 1.55; font-variant-numeric: tabular-nums; }
@@ -98,9 +109,35 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 .docs-prose th, .docs-prose td { border-bottom: 1px solid var(--tf-border); padding: 8px; text-align: left; vertical-align: top; }
 .docs-prose .table-wrap { overflow-x: auto; }
 
-/* Hero line-draw: ≈0.8 s total, transform/opacity only; off for reduced motion and after "Skip animation". */
-.hero-anim .bar { transform-origin: left center; animation: tf-bar 450ms var(--tf-ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
-@keyframes tf-bar { from { transform: scaleX(0); opacity: 0; } to { transform: none; opacity: 1; } }
-.hero-skipped .hero-anim .bar { animation: none; }
+/* Public display type (redesign spec §6.2). */
+.display-xl { font-size: clamp(2.75rem, 6.4vw, 6.5rem); line-height: 0.98; font-weight: 760; font-stretch: 125%; letter-spacing: -0.02em; text-wrap: balance; }
+.display-l { font-size: clamp(2rem, 4vw, 3.75rem); line-height: 1.02; font-weight: 720; font-stretch: 120%; letter-spacing: -0.015em; text-wrap: balance; }
+@media (max-width: 639px) { .display-xl { font-stretch: 105%; } .display-l { font-stretch: 108%; } }
+@variant stage { .display-xl { font-size: clamp(2.75rem, min(6.4vw, 10.5dvh), 6rem); } }
+.reading { font-size: 1.125rem; line-height: 1.6; }
+.btn-large { padding: 10px 20px; font-size: 16px; }
+
+/* Law 3: hatching means "not whole". */
+.tf-hatch { background-image: repeating-linear-gradient(45deg, var(--tf-rule) 0 1.5px, transparent 1.5px 6px); }
+
+/* A range whose thumb is the playhead. */
+.tape-range { appearance: none; width: 100%; height: 28px; margin: 0; background: linear-gradient(var(--tf-ink), var(--tf-ink)) center / 100% 2px no-repeat; cursor: ew-resize; }
+.tape-range::-webkit-slider-thumb { appearance: none; width: 12px; height: 26px; background: var(--tf-tape); border: 1.5px solid var(--tf-ink); border-radius: 2px; }
+.tape-range::-moz-range-thumb { box-sizing: border-box; width: 12px; height: 26px; background: var(--tf-tape); border: 1.5px solid var(--tf-ink); border-radius: 2px; }
+@media (forced-colors: active) { .tape-range { appearance: auto; } .tape-range::-webkit-slider-thumb { appearance: auto; } }
+
+/* MO-01: spans arrive along the time axis in start order; 900 ms in total (560 ms on phones), transform and opacity only. */
+.hero-anim .bar { animation: tf-arrive 420ms var(--tf-ease-out) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+@media (max-width: 639px) { .hero-anim .bar { animation-duration: 280ms; animation-delay: calc(var(--i, 0) * 35ms); } }
+@keyframes tf-arrive { from { transform: translate(calc(var(--axis-u) * -90px), calc(var(--axis-v) * -90px)); opacity: 0; } }
+.hero-anim[data-static="true"] .bar { animation: none; }
 @media (prefers-reduced-motion: reduce) { .hero-anim .bar { animation: none; } }
+
+/* MO-04: elbow connectors draw after the rows have moved. */
+.tf-elbow { transform-origin: top; animation: tf-elbow 240ms var(--tf-ease-out) 540ms backwards; }
+@keyframes tf-elbow { from { transform: scaleY(0); } }
+[data-testid="home.problem.rows"] { --indent: 14px; }
+@media (min-width: 768px) { [data-testid="home.problem.rows"] { --indent: 24px; } }
 }
+/* The sticky public header never covers an anchor target or a focused element (redesign spec §11.1). */
+html:has([data-site-header]) { scroll-padding-top: 80px; }

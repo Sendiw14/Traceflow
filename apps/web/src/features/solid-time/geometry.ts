@@ -26,7 +26,6 @@ export type Projection = {
   boxes: Box[]; // back to front (paint in this order)
   orphanRows: { row: number; label: Vec2 }[]; // "Parent span not received" groups: a break symbol, never a box
   layerLabels: { service: string; at: Vec2 }[];
-  layerPlanes: { service: string; layer: number; points: Vec2[] }[]; // the floor each service's spans stand on (back of its layer)
   rootDimension: { from: Vec2; to: Vec2; ms: number; tick: Vec2 } | null; // tick: unit vector along projected Y
   pxPerMs: number; // projected length of 1 ms along X (same for every span)
   crossSection: (ms: number) => Vec2[];
@@ -108,11 +107,6 @@ export function project(L: Layout, t: number, view: Viewport, pose: Pose = STUDI
     const first = L.rows.find((r) => r.span?.service_name === service)!;
     return { service, at: scr(world(0, first.index, li)) };
   });
-  const layerPlanes = L.layers.map((service, li) => {
-    const idx = L.rows.filter((r) => r.span?.service_name === service).map((r) => r.index);
-    const top = Math.min(...idx) * ay, bottom = (Math.max(...idx) + 1) * ay, z = (back - li) * az + depth, x1 = L.spanMs * ax;
-    return { service, layer: li, points: [scr([0, top, z]), scr([x1, top, z]), scr([x1, bottom, z]), scr([0, bottom, z])] };
-  });
   const root = L.rows.find((r) => r.span && r.span.parent_span_id === null && r.depth === 1)?.span ?? null;
   const rootDimension = root
     ? (() => {
@@ -124,7 +118,7 @@ export function project(L: Layout, t: number, view: Viewport, pose: Pose = STUDI
   const unit = [scr([0, 0, 0]), scr([ax, 0, 0])] as const;
   const pxPerMs = Math.hypot(unit[1].u - unit[0].u, unit[1].v - unit[0].v);
   const crossSection = (ms: number) => { const x = ms * ax, zEnd = (L.layers.length - 1) * az + az * 0.5; return [scr([x, 0, 0]), scr([x, rowsN * ay, 0]), scr([x, rowsN * ay, zEnd]), scr([x, 0, zEnd])]; };
-  return { boxes, orphanRows, layerLabels, layerPlanes, rootDimension, pxPerMs, crossSection };
+  return { boxes, orphanRows, layerLabels, rootDimension, pxPerMs, crossSection };
 }
 
 /** Spans open at time T (ms from trace start): start <= T < end (spec §8.4). */

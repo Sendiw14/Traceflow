@@ -1,9 +1,10 @@
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { CodeBlock } from "@/components/site/CodeBlock";
 import { Callout, DocArticle, H2 } from "@/components/site/Doc";
 import { GITHUB } from "@/components/site/SiteChrome";
 
-export const metadata = { title: "Getting started" };
+export const generateMetadata = () => pageMetadata("/docs/getting-started", "Getting started", "Start TRACEFLOW with Docker Compose, send sample traces and find your first request.");
 
 const TOC = [{ id: "prereq", title: "Prerequisites" }, { id: "install", title: "Install and start" }, { id: "traces", title: "Generate sample traces" }, { id: "find", title: "Find a trace" }, { id: "stop", title: "Stop" }, { id: "trouble", title: "Troubleshooting" }];
 

@@ -24,6 +24,7 @@ const mono = localFont({
 export const metadata: Metadata = {
   title: { default: "TRACEFLOW", template: "%s · TRACEFLOW" },
   description: "Open-source distributed tracing and diagnostics.",
+  robots: { index: false, follow: false }, // pages that may be indexed say so themselves (lib/metadata.ts)
 };
 
 // Every document, including not-found, renders per request: the nonce CSP (proxy.ts) needs a fresh nonce on each

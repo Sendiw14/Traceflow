@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Mark } from "@/components/brand/Mark";
+import { Lettering, Mark } from "@/components/brand/Mark";
 import { Icon } from "@/components/icons/Icon";
 import { AppNav, isCurrent, NAV } from "./AppNav";
 import { Jump } from "./Jump";
@@ -41,8 +41,8 @@ export function AppShell({ initialCollapsed, foot, children }: { initialCollapse
     {dataPage && <a className="skip-link" href="#results">Skip to results</a>}
     <div className={`min-h-dvh lg:grid ${collapsed ? "lg:grid-cols-[64px_minmax(0,1fr)]" : "lg:grid-cols-[232px_minmax(0,1fr)]"}`}>
       <aside className="sticky top-0 flex h-dvh flex-col border-r border-rule bg-paper p-3 max-lg:hidden" data-testid="shell.rail">
-        <Link href="/" className={`mb-6 flex items-center gap-2 px-2 py-1 font-bold text-ink no-underline [font-stretch:118%] ${collapsed ? "justify-center px-0" : ""}`}>
-          <Mark size={24} /><span className={collapsed ? "sr-only" : "text-lg"}>traceflow</span>
+        <Link href="/" className={`mb-6 flex items-center gap-2 px-2 py-1 text-ink no-underline ${collapsed ? "justify-center px-0" : ""}`}>
+          <Mark size={24} />{!collapsed && <Lettering className="h-[17px]" />}<span className="sr-only">traceflow</span>
         </Link>
         <nav aria-label="Primary"><AppNav collapsed={collapsed} /></nav>
         <div className="mt-auto space-y-3 border-t border-rule pt-3 text-sm">
@@ -67,7 +67,7 @@ export function AppShell({ initialCollapsed, foot, children }: { initialCollapse
         {drawer && (
           <>
             <div className="mb-4 flex items-center justify-between">
-              <span className="flex items-center gap-2 font-bold [font-stretch:118%]"><Mark size={22} />traceflow</span>
+              <span className="flex items-center gap-2"><Mark size={22} /><Lettering className="h-[17px]" /><span className="sr-only">traceflow</span></span>
               <button type="button" className="btn" onClick={() => setDrawer(false)}><Icon name="close" size={16} />Close</button>
             </div>
             <nav aria-label="Primary"><AppNav onNavigate={() => setDrawer(false)} /></nav>

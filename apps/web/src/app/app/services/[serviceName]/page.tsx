@@ -12,7 +12,8 @@ import { getService, getServerLatency, type Schemas } from "@/lib/server/data";
 import { resolveWindow } from "@/lib/time/window";
 
 export async function generateMetadata({ params }: { params: Promise<{ serviceName: string }> }) {
-  return { title: decodeParam((await params).serviceName) };
+  const name = decodeParam((await params).serviceName);
+  return { title: name, description: `Traffic, failures, latency and dependencies of ${name}.` };
 }
 
 function Exemplars({ ex, errors }: { ex: Schemas["ServerStats"]["exemplars"]; errors: string[] }) {

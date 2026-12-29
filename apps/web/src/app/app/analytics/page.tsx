@@ -10,7 +10,7 @@ import { errorPoints, latencyPoints, shiftPoints } from "@/lib/series";
 import { getIngestionStatus, getLatencyDistribution, getService, getServerLatency, listServices } from "@/lib/server/data";
 import { BUCKETS, chooseBucket, previousWindow, resolveWindow } from "@/lib/time/window";
 
-export const metadata = { title: "Analytics" };
+export const metadata = { title: "Analytics", description: "Latency distribution and request volume over time." };
 
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;

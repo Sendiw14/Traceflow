@@ -113,3 +113,7 @@ What was checked, with limits. This is not a conformance claim.
 **Manual VoiceOver script to run** (Safari and Chrome): waterfall — rotor to Landmarks/Trees, arrow through spans, check the error announcement and that `Enter` announces the inspector; edge table — table navigation (VO+arrows) and the select buttons; live updates — chart arrow keys, "Load more", copy buttons, onboarding connection state; sign-in states.
 
 **Not covered:** zoom/reflow beyond 200% on three routes, text-spacing overrides, forced-colors, prefers-contrast, target-size measurement of every control (24 px minimum is applied via CSS but not measured), motion beyond the hero (no other animation exists), cognitive checks, and any test with real users.
+
+## Home page, R7 (2026-12-30)
+- **PASS (automated, Chrome 160):** axe WCAG 2.0, 2.1 and 2.2 A/AA on `/` and all docs pages, and on `/` after interaction. No sideways scroll at 320, 360, 375, 768, 1024, 1180, 1440 and 1920 px. No text under 12 px. Sliders, tabs, Sections list and native disclosures work from the keyboard. Chapter links land clear of the sticky header.
+- **NOT TESTED:** a screen reader, forced colours, 200% and 400% zoom, text-spacing overrides, Safari and Firefox. These belong to R8.

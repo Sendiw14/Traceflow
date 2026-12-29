@@ -8,13 +8,14 @@ import { safeOperator } from "@/lib/server/guard";
 import { Wordmark } from "@/components/site/SiteChrome";
 import { DEMO_TRACES } from "@/content/demo-traces";
 import { demoSpans } from "@/features/solid-time/demo";
-import { layout, project } from "@/features/solid-time/geometry";
-import { TurnFigure } from "@/features/solid-time/TurnFigure";
+import { layout } from "@/features/solid-time/geometry";
+import { TurnFigure, WIDE } from "@/features/solid-time/TurnFigure";
 
-const FLAT = (() => { const L = layout(demoSpans(DEMO_TRACES.parallel)); return project(L, 1, { width: 480, height: 300 }); })();
+const PARALLEL = layout(demoSpans(DEMO_TRACES.parallel));
+const FRAME = { ...WIDE, w: 480, h: 380 };
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Sign in" };
+export const metadata = { title: "Sign in", description: "Sign in to this TRACEFLOW instance." };
 
 /** /login exists only under operator-prod (proxy + this check); elsewhere it is a 404. */
 export default async function LoginPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -52,7 +53,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       )}
       </div>
       <div className="max-lg:hidden" aria-hidden="true">
-        <TurnFigure p={FLAT} treatment="studio" width={480} height={340} timeMs={0} labels title="" />
+        <TurnFigure layout={PARALLEL} t={1} frame={FRAME} timeMs={0} title="" />
       </div>
     </main>
   );

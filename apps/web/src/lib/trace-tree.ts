@@ -110,3 +110,22 @@ export function barGeometry(s: SpanT, axis: Axis, minPct = 0.3): Bar {
 export function errorSpanIds(spans: SpanT[]): string[] {
   return spans.filter((s) => s.status.code === "error").map((s) => s.span_id);
 }
+
+export interface TreeKey { focus?: string; toggle?: { id: string; open: boolean }; activate?: true; clear?: true }
+
+/** What a key does on row `idx` of an ARIA tree (contract B-09). null = not a tree key, leave the event alone. */
+export function treeKey(key: string, rows: Row[], idx: number): TreeKey | null {
+  const row = rows[idx]!, id = row.node.id;
+  const focus = (r: Row | undefined): TreeKey => (r ? { focus: r.node.id } : {});
+  switch (key) {
+    case "ArrowDown": return focus(rows[Math.min(rows.length - 1, idx + 1)]);
+    case "ArrowUp": return focus(rows[Math.max(0, idx - 1)]);
+    case "Home": return focus(rows[0]);
+    case "End": return focus(rows[rows.length - 1]);
+    case "ArrowRight": return !row.hasChildren ? {} : row.expanded ? focus(rows[idx + 1]) : { toggle: { id, open: true } };
+    case "ArrowLeft": return row.hasChildren && row.expanded ? { toggle: { id, open: false } } : row.parentId ? { focus: row.parentId } : {};
+    case "Enter": case " ": return { activate: true };
+    case "Escape": return { clear: true };
+    default: return null;
+  }
+}

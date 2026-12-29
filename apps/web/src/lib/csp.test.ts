@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCsp, newNonce, shouldUpgrade } from "./csp";
+import { buildCsp, newNonce, nonceOf, shouldUpgrade } from "./csp";
 
 const dir = (csp: string, name: string) => csp.split("; ").find((d) => d === name || d.startsWith(`${name} `));
 
@@ -20,6 +20,11 @@ describe("buildCsp (redesign spec §18)", () => {
       "form-action 'self'",
       "frame-ancestors 'none'",
     ].join("; "));
+  });
+
+  it("gives the nonce back to a page", () => {
+    expect(nonceOf(prod)).toBe("abc");
+    expect(nonceOf(null)).toBeUndefined();
   });
 
   it("never allows eval or inline scripts in production", () => {

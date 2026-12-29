@@ -11,7 +11,8 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   workers: 1,
-  use: { baseURL },
+  // CHROME_CHANNEL=chrome runs on an installed Chrome; unset (CI) uses the pinned Playwright Chromium.
+  use: { baseURL, channel: process.env.CHROME_CHANNEL },
   webServer: external
     ? undefined
     : {

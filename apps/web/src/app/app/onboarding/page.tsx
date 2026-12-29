@@ -10,7 +10,7 @@ import { getIngestionStatus } from "@/lib/server/data";
 import { COLLECTOR_YAML } from "@/content/collector-config";
 import { ConnectMark } from "@/features/onboarding-mark";
 
-export const metadata = { title: "Onboarding" };
+export const metadata = { title: "Onboarding", description: "Connect an OpenTelemetry Collector and check that spans arrive." };
 
 export default async function OnboardingPage() {
   const { from, to } = recentWindow(900);

@@ -220,3 +220,13 @@ The matrix above stays the design intent. Where the first implementation differs
 | `/docs` rendering | static MDX | TSX pages, rendered per request (the header depends on the profile); copy buttons; no MDX or syntax highlighter | static export later |
 
 Verified in M5 (real stack): J-02, J-03 (keyboard only), J-04, axe WCAG 2.2 A/AA on all nine app views including trace detail with inspector/tree/table open, 375 px reflow on every app route. See `docs/workflow/integration-log.md` M5-E. M5b adds axe (WCAG 2.2 A/AA) on `/`, `/docs/**`, `/demo` and the demo trace page, 375 px reflow on all of them, and the profile 404 rules.
+
+## Home, as rebuilt at R7 (2026-12-30) — replaces the `/` rows above
+| Aspect | Built |
+| --- | --- |
+| Chapters | Hero, Problem, Five requests, Features, Walkthrough, Architecture, Run it, Open source, Questions, final call |
+| No JavaScript | Same text and figures. The hero shows the flat waterfall; controls that cannot work are hidden |
+| Reduced motion | Same content; flat hero with two view buttons; both walkthrough states still; nothing pinned |
+| Pinned stages | Only from 1024 px wide and 640 px tall, with motion allowed and scripts on |
+| Under `operator-prod` | No demo link or demo action |
+| Metadata | `lib/metadata.ts`: indexable only under `public-demo`; canonical, sitemap and social image only with a valid `TRACEFLOW_PUBLIC_URL` |

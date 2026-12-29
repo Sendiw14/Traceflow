@@ -1,9 +1,10 @@
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { CodeBlock } from "@/components/site/CodeBlock";
 import { Callout, DocArticle, H2 } from "@/components/site/Doc";
 import { GITHUB } from "@/components/site/SiteChrome";
 
-export const metadata = { title: "Deployment" };
+export const generateMetadata = () => pageMetadata("/docs/deployment", "Deployment", "Configure, start, update and stop a self-hosted TRACEFLOW stack.");
 
 const TOC = [{ id: "local", title: "Local stack" }, { id: "config", title: "Configuration" }, { id: "lifecycle", title: "Start, stop, update" }, { id: "data", title: "Data" }, { id: "operator", title: "Single-server operator deployment" }];
 
@@ -30,7 +31,7 @@ export default function Deployment() {
         </tbody>
       </table></div>
       <p><code>TRACEFLOW_DATABASE_URL</code> is no longer in <code>.env</code>: Compose builds trace-api&apos;s connection string from the <code>traceflow_app</code> password, and the web service never holds trace-database credentials. The web service also receives <code>TRACE_API_URL</code> (<code>http://trace-api:8080</code> in Compose). Never commit <code>.env</code>.</p>
-      <p>The <code>operator-prod</code> sign-in reads these additional variables, which are not in the local template: <code>TRACEFLOW_PUBLIC_URL</code> (the https origin), <code>TRACEFLOW_AUTH_SECRET</code> (at least 32 characters), <code>TRACEFLOW_AUTH_DATABASE_URL</code>, <code>GITHUB_CLIENT_ID</code>, <code>GITHUB_CLIENT_SECRET</code> and <code>TRACEFLOW_OPERATOR_GITHUB_IDS</code> (comma-separated numeric GitHub user IDs). With any of them missing or invalid, <code>operator-prod</code> serves no sign-in and <code>/app</code> stays closed. The deployment runbook (below) explains how to set them.</p>
+      <p>The <code>operator-prod</code> sign-in reads these additional variables, which the local template leaves unset: <code>TRACEFLOW_PUBLIC_URL</code> (the https origin), <code>TRACEFLOW_AUTH_SECRET</code> (at least 32 characters), <code>TRACEFLOW_AUTH_DATABASE_URL</code>, <code>GITHUB_CLIENT_ID</code>, <code>GITHUB_CLIENT_SECRET</code> and <code>TRACEFLOW_OPERATOR_GITHUB_IDS</code> (comma-separated numeric GitHub user IDs). With any of them missing or invalid, <code>operator-prod</code> serves no sign-in and <code>/app</code> stays closed. The deployment runbook (below) explains how to set them.</p>
       <H2 id="lifecycle">Start, stop, update</H2>
       <CodeBlock label="Make targets" code={"make up      # docker compose up -d --build --wait\nmake ps      # service status\nmake logs    # recent logs\nmake down    # stop the stack"} copyId="docs.dep.copy-make" />
       <p>To pick up code changes, run <code>make up</code> again; it rebuilds the images.</p>

@@ -1,9 +1,10 @@
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { CodeBlock } from "@/components/site/CodeBlock";
 import { Callout, DocArticle, H2 } from "@/components/site/Doc";
 import { COLLECTOR_YAML } from "@/content/collector-config";
 
-export const metadata = { title: "Instrumentation" };
+export const generateMetadata = () => pageMetadata("/docs/instrumentation", "Instrumentation", "Send OTLP/HTTP Protobuf traces to TRACEFLOW through an OpenTelemetry Collector.");
 
 const TOC = [{ id: "accepts", title: "What TRACEFLOW accepts" }, { id: "path", title: "The path a span takes" }, { id: "sdk", title: "SDK example (the demo)" }, { id: "collector", title: "Collector configuration" }, { id: "expect", title: "What you should see" }, { id: "caveats", title: "Delivery and sampling caveats" }];
 

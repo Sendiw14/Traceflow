@@ -8,7 +8,7 @@ import { first, type SearchParams } from "@/lib/query/params";
 import { getDependencies, getIngestionStatus } from "@/lib/server/data";
 import { resolveWindow } from "@/lib/time/window";
 
-export const metadata = { title: "Map" };
+export const metadata = { title: "Map", description: "Which service calls which, drawn only from observed parent and child spans." };
 
 export default async function MapPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;

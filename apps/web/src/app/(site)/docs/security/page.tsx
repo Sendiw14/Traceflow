@@ -1,7 +1,8 @@
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { Callout, DocArticle, H2 } from "@/components/site/Doc";
 
-export const metadata = { title: "Security" };
+export const generateMetadata = () => pageMetadata("/docs/security", "Security", "Trust boundaries, sign-in, ingestion defaults and data handling in TRACEFLOW.");
 
 const TOC = [{ id: "status", title: "Status" }, { id: "boundary", title: "Boundaries" }, { id: "ingest", title: "Ingestion is off by default" }, { id: "auth", title: "Sign-in" }, { id: "data", title: "Data minimisation" }, { id: "web", title: "Web app" }, { id: "limits", title: "Limitations" }, { id: "contact", title: "Reporting a problem" }];
 

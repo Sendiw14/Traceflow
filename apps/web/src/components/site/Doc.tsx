@@ -25,7 +25,7 @@ export function DocArticle({ path, title, lead, toc, children }: { path: string;
         </nav>
       </article>
       <aside className="hidden lg:block">
-        <nav aria-label="On this page" data-testid="docs.toc" className="sticky top-6 text-sm">
+        <nav aria-label="On this page" data-testid="docs.toc" className="sticky top-22 text-sm">
           <p className="m-0 mb-2 font-semibold">On this page</p>
           <TocPlayhead toc={toc} />
         </nav>
@@ -39,7 +39,7 @@ function TocList({ toc }: { toc: TocItem[] }) {
 }
 
 export function H2({ id, children }: { id: string; children: ReactNode }) {
-  return <h2 id={id} className="mt-12 scroll-mt-6 text-2xl font-bold [font-stretch:108%]">{children}</h2>;
+  return <h2 id={id} className="mt-12 text-2xl font-bold [font-stretch:108%]">{children}</h2>;
 }
 export function Callout({ kind = "info", title, children }: { kind?: "info" | "warn"; title: string; children: ReactNode }) {
   return (

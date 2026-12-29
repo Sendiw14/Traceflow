@@ -1,24 +1,11 @@
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { Callout, DocArticle, H2 } from "@/components/site/Doc";
-import { CodeBlock } from "@/components/site/CodeBlock";
+import { ArchitectureFigure } from "@/components/site/ArchitectureFigure";
 
-export const metadata = { title: "Architecture" };
+export const generateMetadata = () => pageMetadata("/docs/architecture", "Architecture", "How spans travel from your services through the Collector and the Go receiver to PostgreSQL and the web app.");
 
 const TOC = [{ id: "shape", title: "Shape" }, { id: "flow", title: "Data flow" }, { id: "boundaries", title: "Trust boundaries" }, { id: "storage", title: "Storage and replays" }, { id: "queries", title: "What the numbers mean" }, { id: "retention", title: "Retention" }, { id: "sampling", title: "Sampling" }, { id: "profiles", title: "Deployment profiles" }];
-
-const FLOW = `demo services / your apps
-        │  OTLP/HTTP protobuf (private network)
-        ▼
-OpenTelemetry Collector  (receiver → redaction → exporter with bounded queue)
-        │  OTLP/HTTP protobuf, gzip
-        ▼
-trace-api (Go)   ingest :4318 (private)    query :8080 (private)
-        │                                      ▲
-        ▼                                      │ REST, bearer service token
-PostgreSQL 18                              web (Next.js: site, docs, app, BFF)
-                                               ▲
-                                               │ HTTP
-                                            browser`;
 
 export default function Architecture() {
   return (
@@ -26,7 +13,7 @@ export default function Architecture() {
       <H2 id="shape">Shape</H2>
       <p>TRACEFLOW is a modular monolith (ADR-0001): one Go binary, <code>trace-api</code>, with two listeners (OTLP ingest and the query API), PostgreSQL as the only datastore, and a Next.js application that serves the public site, the docs, the dashboard and the backend-for-frontend (BFF). The browser only ever talks to Next.js.</p>
       <H2 id="flow">Data flow</H2>
-      <CodeBlock label="Data flow" lang="text" code={FLOW} copyId="docs.arch.copy-flow" />
+      <ArchitectureFigure className="my-6" />
       <ul>
         <li>The query API is described by <code>api/openapi.yaml</code> (version 1.0.0). The web app is generated against it.</li>
         <li>The web app reads <code>TRACE_API_URL</code> and the service token from its server environment. Neither reaches the browser.</li>

@@ -51,3 +51,24 @@ export async function expectNoStore(page: Page, path: string) {
 export async function hydrated(page: Page) {
   await page.waitForLoadState("networkidle");
 }
+
+/** Sideways page overflow in px, and every visible text run drawn under 12 px (SVG text at its rendered size). */
+export async function measureText(page: Page) {
+  return page.evaluate(() => {
+    const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    const small: { px: number; text: string; where: string }[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement;
+      if (!el || !n.textContent?.trim()) continue;
+      const box = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      if (box.width === 0 || box.height === 0 || cs.visibility === "hidden" || el.closest("[aria-hidden='true'] .sr-only, .sr-only")) continue;
+      let px = parseFloat(cs.fontSize);
+      const svg = el.closest("svg");
+      if (svg && el instanceof SVGGraphicsElement) px *= Math.abs(el.getScreenCTM()?.a ?? 1);
+      if (px < 11.95) small.push({ px: Math.round(px * 10) / 10, text: n.textContent.trim().slice(0, 40), where: el.closest("[data-testid]")?.getAttribute("data-testid") ?? el.tagName.toLowerCase() });
+    }
+    return { overflow, small };
+  });
+}

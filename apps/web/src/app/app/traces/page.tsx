@@ -8,7 +8,7 @@ import { formatClock, formatCount, formatDateTime } from "@/lib/format";
 import { first, parseMinDuration, parseTraceFilters, qs, type SearchParams } from "@/lib/query/params";
 import { getIngestionStatus, listServices, listTraces } from "@/lib/server/data";
 
-export const metadata = { title: "Traces" };
+export const metadata = { title: "Traces", description: "Search received traces by service, status, duration and time." };
 
 export default async function TracesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;

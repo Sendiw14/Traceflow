@@ -2,20 +2,15 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-import { findTrace, requireStack } from "./helpers";
+import { findTrace, measureText, requireStack } from "./helpers";
 
 // Quality sweep (redesign spec §19.1, AC-07/08/17/18): every route at every test width.
 // Hard checks now: no console errors or warnings from app code, no failed requests, no request to another origin,
-// no sideways page overflow. Text under 12 px is recorded for every page; only the KNOWN entries below (D-07, fixed at
-// R4) may remain, and the list must only shrink. The full report is written to test-results/sweep.json.
+// no sideways page overflow, no text under 12 px. The full report is written to test-results/sweep.json.
 test.beforeAll(requireStack);
 test.setTimeout(600_000);
 
 const WIDTHS = [320, 360, 375, 768, 1024, 1440];
-// Known small SVG text, each tied to a defect and the milestone that rebuilds it:
-// home drawings D-09 (R7). Remove an entry when its milestone lands; the list may only shrink.
-const KNOWN_SMALL_TEXT = /^home\.(waterfall|map|hero)/; // charts (D-07) fixed at R4; map graph (D-10) fixed at R5
-
 test("sweep: console, requests, overflow and text size on every route and width", async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
   const trace = (await findTrace()).trace_id;
@@ -43,26 +38,10 @@ test("sweep: console, requests, overflow and text size on every route and width"
       const res = await page.goto(route);
       expect([200, 404], current).toContain(res?.status());
       await page.waitForLoadState("networkidle");
-      const r = await page.evaluate(() => {
-        const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
-        const small: { px: number; text: string; where: string }[] = [];
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-          const el = n.parentElement;
-          if (!el || !n.textContent?.trim()) continue;
-          const box = el.getBoundingClientRect();
-          const cs = getComputedStyle(el);
-          if (box.width === 0 || box.height === 0 || cs.visibility === "hidden" || el.closest("[aria-hidden='true'] .sr-only, .sr-only")) continue;
-          let px = parseFloat(cs.fontSize);
-          const svg = el.closest("svg");
-          if (svg && el instanceof SVGGraphicsElement) px *= Math.abs(el.getScreenCTM()?.a ?? 1);
-          if (px < 11.95) small.push({ px: Math.round(px * 10) / 10, text: n.textContent.trim().slice(0, 40), where: el.closest("[data-testid]")?.getAttribute("data-testid") ?? el.tagName.toLowerCase() });
-        }
-        return { overflow, small };
-      });
+      const r = await measureText(page);
       report.push({ route, width, ...r });
       if (r.overflow > 0) hard.push(`${current} horizontal overflow ${r.overflow}px`);
-      for (const s of r.small) if (!KNOWN_SMALL_TEXT.test(s.where)) hard.push(`${current} text ${s.px}px "${s.text}" in ${s.where}`);
+      for (const s of r.small) hard.push(`${current} text ${s.px}px "${s.text}" in ${s.where}`);
     }
   }
   const out = resolve(dirname(fileURLToPath(import.meta.url)), "../test-results/sweep.json");

@@ -25,6 +25,9 @@ Rule: every shipped asset has provenance, licence, hash, and an owner. No asset 
 | ST-03 | Mark (`components/brand/Mark.tsx`, `src/app/icon.svg`) | Original, authored in-repo | Apache-2.0 (brand-use note pending owner) | git SHA | AUTHORED |
 | ST-04 | `src/app/favicon.ico` (16/32/48 PNG), `src/app/apple-icon.png` (180, opaque) | Rendered from ST-03 by `apps/web/scripts/render-icons.mjs` | as ST-03 | git SHA | AUTHORED |
 | ST-05 | Icon set, 33 icons (`components/icons/Icon.tsx`) | Original drawings, 24 grid, 1.75 px stroke, 45° elbows; no icon library, no traced drawings | Apache-2.0 | git SHA | AUTHORED |
+| ST-06 | Wordmark, lockup and one-colour versions (`src/assets/brand/*.svg`; `Lettering` in `components/brand/Mark.tsx`) | Lettering is Archivo (ST-01) at 118% width, weight 700, with its own kerning, converted to outlines through Chrome's PDF output on 2026-12-30 | Artwork Apache-2.0 (brand-use note pending owner); letterforms from an OFL 1.1 font | git SHA | AUTHORED |
+| ST-07 | Social image `public/og.png` (1200 by 630, 70 KB) | Rendered from the real home page by `apps/web/scripts/render-og.mjs` | Apache-2.0 | `20f7509c12e6dd2b176adf186a9c083c40365d0eee5cfd4e4433f6a6bae8f148` | AUTHORED |
+| ST-08 | Architecture drawing (`components/site/ArchitectureFigure.tsx`), used on `/` and `/docs/architecture` | Original; real HTML text | Apache-2.0 | git SHA | AUTHORED |
 
 Reviewer (not author) confirmation of ST-01/ST-02 licence texts: pending (gate R1b).
 

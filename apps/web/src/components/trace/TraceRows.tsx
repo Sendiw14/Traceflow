@@ -27,7 +27,7 @@ export const TraceRows = forwardRef<HTMLDivElement, Props>(function TraceRows({ 
   return (
     <div className="relative">
       {wf && (
-        <div className={`sticky top-0 z-[var(--tf-z-sticky)] grid border-b border-edge bg-paper py-1 text-xs text-ink-3 ${COLS}`} aria-hidden="true">
+        <div className={`sticky top-0 z-[var(--tf-z-sticky)] grid gap-x-2 border-b border-edge bg-paper px-1 py-1 text-xs text-ink-3 ${COLS}`} aria-hidden="true">
           <span className="max-md:hidden">Span</span>
           <span className="relative h-6">
             {ticks(traceStart, win.start, win.end, maxTicks).filter((o) => pct(traceStart + o) <= 90).map((o) => ( // no label crammed against the right edge
@@ -80,7 +80,7 @@ export const TraceRows = forwardRef<HTMLDivElement, Props>(function TraceRows({ 
         })}
       </div>
       {wf && headPct !== null && (
-        <div className={`pointer-events-none absolute inset-0 grid max-md:hidden ${COLS}`} aria-hidden="true">
+        <div className={`pointer-events-none absolute inset-0 grid gap-x-2 px-1 max-md:hidden ${COLS}`} aria-hidden="true">
           <span />
           <span className="relative"><span className="absolute inset-y-0 w-px bg-ink" style={{ left: `${headPct}%` }} /></span>
         </div>

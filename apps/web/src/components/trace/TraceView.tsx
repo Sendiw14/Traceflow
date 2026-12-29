@@ -7,7 +7,7 @@ import { SortableTable, type Column } from "@/components/SortableTable";
 import { Badge, Notice } from "@/components/ui";
 import { formatCount } from "@/lib/format";
 import type { Schemas } from "@/lib/server/data";
-import { buildTree, computeAxis, errorSpanIds, flatten, ORPHAN_GROUP, parentIds, type Axis, type SpanT } from "@/lib/trace-tree";
+import { buildTree, computeAxis, errorSpanIds, flatten, ORPHAN_GROUP, parentIds, treeKey, type Axis, type SpanT } from "@/lib/trace-tree";
 import { formatDuration } from "@/lib/time/nanos";
 import { FULL, windowNs, type Win } from "@/lib/trace-zoom";
 import { useMedia } from "@/lib/use-media";
@@ -97,27 +97,13 @@ export function TraceView({ traceBase, traceId, spans, resources, scopes, detail
   const toggle = (id: string, open: boolean) => setExpanded((e) => { const c = new Set(e); if (open) c.add(id); else c.delete(id); return c; });
 
   const onKey = (e: React.KeyboardEvent, idx: number) => {
+    const action = treeKey(e.key, rows, idx);
+    if (!action || (action.clear && !selected)) return;
     const row = rows[idx]!;
-    const id = row.node.id;
-    switch (e.key) {
-      case "ArrowDown": moveFocus(rows[Math.min(rows.length - 1, idx + 1)]?.node.id ?? null); break;
-      case "ArrowUp": moveFocus(rows[Math.max(0, idx - 1)]?.node.id ?? null); break;
-      case "Home": moveFocus(rows[0]?.node.id ?? null); break;
-      case "End": moveFocus(rows[rows.length - 1]?.node.id ?? null); break;
-      case "ArrowRight":
-        if (row.hasChildren && !row.expanded) toggle(id, true);
-        else if (row.hasChildren) moveFocus(rows[idx + 1]?.node.id ?? null);
-        break;
-      case "ArrowLeft":
-        if (row.hasChildren && row.expanded) toggle(id, false);
-        else if (row.parentId) moveFocus(row.parentId);
-        break;
-      case "Enter": case " ":
-        if (row.node.span) select(id); else toggle(id, !row.expanded);
-        break;
-      case "Escape": if (selected) { const s = selected; select(null); moveFocus(s); } else return; break;
-      default: return;
-    }
+    if (action.focus) moveFocus(action.focus);
+    if (action.toggle) toggle(action.toggle.id, action.toggle.open);
+    if (action.activate) { if (row.node.span) select(row.node.id); else toggle(row.node.id, !row.expanded); }
+    if (action.clear) { const was = selected; select(null); moveFocus(was); }
     e.preventDefault();
   };
 

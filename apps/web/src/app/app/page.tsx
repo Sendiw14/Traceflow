@@ -11,7 +11,7 @@ import { first, qs, type SearchParams } from "@/lib/query/params";
 import { getIngestionStatus, getOverview, getServerLatency, listServices } from "@/lib/server/data";
 import { resolveWindow } from "@/lib/time/window";
 
-export const metadata = { title: "Overview" };
+export const metadata = { title: "Overview", description: "Request volume, errors and latency across your services in the selected time range." };
 
 export default async function AppOverview({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;

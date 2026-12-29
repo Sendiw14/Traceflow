@@ -9,7 +9,7 @@ import { currentAuthMode } from "@/lib/auth/server";
 import { operatorStatus } from "@/lib/operator-status";
 import { safeOperator } from "@/lib/server/guard";
 
-export const metadata = { title: "Settings" };
+export const metadata = { title: "Settings", description: "Storage limits and ingestion status of this TRACEFLOW instance." };
 
 export default async function SettingsPage() {
   const win = recentWindow(3600);

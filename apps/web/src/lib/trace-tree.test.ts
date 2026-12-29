@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barGeometry, buildTree, computeAxis, errorSpanIds, flatten, ORPHAN_GROUP, parentIds, type SpanT } from "./trace-tree";
+import { barGeometry, buildTree, computeAxis, errorSpanIds, flatten, ORPHAN_GROUP, parentIds, treeKey, type SpanT } from "./trace-tree";
 
 function span(id: string, parent: string | null, start: number, durMs: number, extra: Partial<SpanT> = {}): SpanT {
   const s = BigInt(start) * 1_000_000n, d = BigInt(durMs) * 1_000_000n;
@@ -69,5 +69,31 @@ describe("computeAxis / barGeometry", () => {
 describe("errorSpanIds", () => {
   it("lists error spans in order", () => {
     expect(errorSpanIds([span("a", null, 0, 1), span("b", "a", 1, 1, { status: { code: "error" } })])).toEqual(["b"]);
+  });
+});
+
+describe("treeKey (contract B-09)", () => {
+  const roots = buildTree([span("r", null, 0, 100), span("a", "r", 1, 10), span("b", "a", 2, 5)]);
+  const open = flatten(roots, parentIds(roots)), closed = flatten(roots, new Set(["r"]));
+  it("moves focus and stops at the ends", () => {
+    expect(treeKey("ArrowDown", open, 0)).toEqual({ focus: "a" });
+    expect(treeKey("ArrowDown", open, 2)).toEqual({ focus: "b" });
+    expect(treeKey("ArrowUp", open, 0)).toEqual({ focus: "r" });
+    expect(treeKey("End", open, 0)).toEqual({ focus: "b" });
+    expect(treeKey("Home", open, 2)).toEqual({ focus: "r" });
+  });
+  it("Right opens, then enters; Left closes, then goes to the parent; both do nothing at the edges", () => {
+    expect(treeKey("ArrowRight", closed, 1)).toEqual({ toggle: { id: "a", open: true } });
+    expect(treeKey("ArrowRight", open, 1)).toEqual({ focus: "b" });
+    expect(treeKey("ArrowRight", open, 2)).toEqual({});
+    expect(treeKey("ArrowLeft", open, 1)).toEqual({ toggle: { id: "a", open: false } });
+    expect(treeKey("ArrowLeft", open, 2)).toEqual({ focus: "a" });
+    expect(treeKey("ArrowLeft", flatten(roots, new Set()), 0)).toEqual({});
+  });
+  it("Enter, Space and Escape are tree keys; anything else is left alone", () => {
+    expect(treeKey("Enter", open, 0)).toEqual({ activate: true });
+    expect(treeKey(" ", open, 0)).toEqual({ activate: true });
+    expect(treeKey("Escape", open, 0)).toEqual({ clear: true });
+    expect(treeKey("Tab", open, 0)).toBeNull();
   });
 });
