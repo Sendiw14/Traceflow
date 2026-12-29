@@ -1,24 +1,11 @@
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { Callout, DocArticle, H2 } from "@/components/site/Doc";
-import { CodeBlock } from "@/components/site/CodeBlock";
+import { ArchitectureFigure } from "@/components/site/ArchitectureFigure";
 
-export const metadata = { title: "Architecture" };
+export const generateMetadata = () => pageMetadata("/docs/architecture", "Architecture", "How spans travel from your services through the Collector and the Go receiver to PostgreSQL and the web app.");
 
 const TOC = [{ id: "shape", title: "Shape" }, { id: "flow", title: "Data flow" }, { id: "boundaries", title: "Trust boundaries" }, { id: "storage", title: "Storage and replays" }, { id: "queries", title: "What the numbers mean" }, { id: "retention", title: "Retention" }, { id: "sampling", title: "Sampling" }, { id: "profiles", title: "Deployment profiles" }];
-
-const FLOW = `demo services / your apps
-        │  OTLP/HTTP protobuf (private network)
-        ▼
-OpenTelemetry Collector  (receiver → redaction → exporter with bounded queue)
-        │  OTLP/HTTP protobuf, gzip
-        ▼
-trace-api (Go)   ingest :4318 (private)    query :8080 (private)
-        │                                      ▲
-        ▼                                      │ REST, bearer service token
-PostgreSQL 18                              web (Next.js: site, docs, app, BFF)
-                                               ▲
-                                               │ HTTP
-                                            browser`;
 
 export default function Architecture() {
   return (
@@ -26,14 +13,14 @@ export default function Architecture() {
       <H2 id="shape">Shape</H2>
       <p>TRACEFLOW is a modular monolith (ADR-0001): one Go binary, <code>trace-api</code>, with two listeners (OTLP ingest and the query API), PostgreSQL as the only datastore, and a Next.js application that serves the public site, the docs, the dashboard and the backend-for-frontend (BFF). The browser only ever talks to Next.js.</p>
       <H2 id="flow">Data flow</H2>
-      <CodeBlock label="Data flow" lang="text" code={FLOW} copyId="docs.arch.copy-flow" />
+      <ArchitectureFigure className="my-6" />
       <ul>
         <li>The query API is described by <code>api/openapi.yaml</code> (version 1.0.0). The web app is generated against it.</li>
         <li>The web app reads <code>TRACE_API_URL</code> and the service token from its server environment. Neither reaches the browser.</li>
         <li>Dashboard responses carry <code>Cache-Control: private, no-store</code>.</li>
       </ul>
       <H2 id="boundaries">Trust boundaries</H2>
-      <div className="table-wrap"><table>
+      <div className="table-wrap" role="region" aria-label="Trust boundaries" tabIndex={0}><table>
         <caption className="sr-only">Trust boundaries</caption>
         <thead><tr><th scope="col">Boundary</th><th scope="col">What crosses it</th><th scope="col">Control</th></tr></thead>
         <tbody>
@@ -60,7 +47,7 @@ export default function Architecture() {
       <p>TRACEFLOW does not sample and does not reconstruct what upstream sampling dropped. Every aggregate is labelled with the population it covers.</p>
       <H2 id="profiles">Deployment profiles</H2>
       <p>The same images run under three profiles, selected by <code>TRACEFLOW_PROFILE</code>:</p>
-      <div className="table-wrap"><table>
+      <div className="table-wrap" role="region" aria-label="Deployment profiles" tabIndex={0}><table>
         <caption className="sr-only">Deployment profiles</caption>
         <thead><tr><th scope="col">Profile</th><th scope="col">Purpose</th><th scope="col">Routes served by the web app</th><th scope="col">State</th></tr></thead>
         <tbody>

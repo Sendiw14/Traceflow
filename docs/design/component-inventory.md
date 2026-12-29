@@ -1,7 +1,9 @@
 # TRACEFLOW — Component Inventory (M1-D3)
 
 **Status:** DRAFT 0.1.0 (2026-11-22) · **Owner:** Sonnet · **Spec:** §8.3
-Scope rule (spec §8.3): no abstractions beyond usage. Each component below is used by ≥ 1 route in `page-matrix.md`; ones used once are marked **(single-use, inline until reused)**. Nothing is built; all test status **NOT TESTED**. Data contracts reference `api/openapi.yaml` schema names.
+Scope rule (spec §8.3): no abstractions beyond usage. Each component below is used by ≥ 1 route in `page-matrix.md`; ones used once are marked **(single-use, inline until reused)**. Data contracts reference `api/openapi.yaml` schema names.
+
+> **M1 plan.** The components are built in `apps/web/src/components` and `src/features/home`, and some names differ from this list. Shared ones: `ui.tsx` (page header, badge, notice, states), `SortableTable`, `TraceTable`, `ServicesTable`, `EdgeTable`, `Scope`, `FilterDisclosure`, `CopyButton`, `charts/`, `map/`, `trace/`, `shell/` (app rail, drawer, Jump), `site/` and `icons/Icon`. Styles and states follow the redesign spec §13.
 
 **Conventions.** Props are listed as `name: type` (TypeScript-level contract; generated API types are consumed, never redefined). `state` = visual/behavioral states. Every interactive component supports: `default, hover, focus-visible, active, disabled` unless noted. Focus ring per tokens. Test ID root = `data-testid` base. Perf/anim impact: **L**ow / **M**edium / **H**igh (per `motion-spec.md` budgets).
 
@@ -66,3 +68,16 @@ Command palette / global search overlay: **not built** (spec: only "if actually 
 - Each component: story + state matrix test + axe + keyboard test (Playwright component tests) before use.
 - `DataTable`, `Waterfall`, `SpanTree`, `ServiceGraph`, `TimeSeriesChart` carry the budget gates in `motion-spec.md` §6.
 - No component receives raw `unknown` API data; all API values pass generated types; ns timestamps are `bigint` at the boundary (`parseNanos()` helper, single implementation).
+
+## Home page components (R7, 2026-12-30) — replace `HeroTraceLine`, `JourneyExplorer` and `FeatureShowcase` above
+All live in `apps/web/src/features/home/`. Nothing on the page calls an API; figures come from the captured demo traces in `src/content/demo-traces.ts`.
+
+| Component | Job | Keyboard and semantics | Test IDs |
+| --- | --- | --- | --- |
+| `HeroStage` | The object that turns into the waterfall | Skip first; two native sliders with `aria-valuetext`; table of the same spans below | `home.hero.*` |
+| `SpanRecords` | Nine records by span ID or connected by parent ID | One button; the list order really changes | `home.problem.*` |
+| `RequestChart` | Five captured requests on one chart | Tabs (arrows, Home, End); radio pair for scale | `home.journey.*` |
+| `TraceSpecimen` | The product's own `TraceRows` with local state | Tree keys as in the app; Waterfall, Tree, Table buttons | `home.specimen.<scenario>` |
+| `Walkthrough` | Waterfall gathers into the map | Named image per state; skip link; edge table | `home.walkthrough.*` |
+| `ChapterRuler` | Chapter links over a scroll-length track | `aria-current="location"`; below 1180 px a `details` list that closes on Escape and on a choice | `home.ruler`, `home.ruler.sections` |
+| `FigureBoundary` | Still drawing if a live figure throws | — | — |

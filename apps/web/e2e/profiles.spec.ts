@@ -47,7 +47,16 @@ test("a gated 404 does not leak whether the route would exist", async ({ request
   const a = await request.get(`${URLS["public-demo"]}/app/settings`);
   const b = await request.get(`${URLS["public-demo"]}/app/definitely-not-a-route`);
   expect(a.status()).toBe(404);
-  expect(await a.text()).toBe(await b.text());
+  // CC-02 (T-11): each response carries its own CSP nonce (in attributes and in the RSC payload). Remove only that
+  // response's nonce value, taken from its own CSP header; everything else must be byte-identical.
+  const strip = async (r: typeof a) => {
+    const nonce = /'nonce-([^']+)'/.exec(r.headers()["content-security-policy"] ?? "")?.[1];
+    expect(nonce).toBeTruthy();
+    const html = await r.text();
+    expect(html).toContain(nonce!); // the nonce really is in the body, so stripping it hides nothing else
+    return html.replaceAll(nonce!, "");
+  };
+  expect(await strip(a)).toBe(await strip(b));
 });
 
 test("second layer: layouts still 404 when the proxy is skipped via the subrequest header", async ({ request }) => {

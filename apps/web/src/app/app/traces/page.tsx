@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { FilterDisclosure } from "@/components/FilterDisclosure";
 import { Freshness } from "@/components/Freshness";
+import { Icon } from "@/components/icons/Icon";
 import { RangeBar, SamplingCaveat } from "@/components/Scope";
 import { TraceTable } from "@/components/TraceTable";
 import { EmptyState, Notice, PageHeader, Panel, ProblemState } from "@/components/ui";
@@ -7,7 +9,7 @@ import { formatClock, formatCount, formatDateTime } from "@/lib/format";
 import { first, parseMinDuration, parseTraceFilters, qs, type SearchParams } from "@/lib/query/params";
 import { getIngestionStatus, listServices, listTraces } from "@/lib/server/data";
 
-export const metadata = { title: "Traces" };
+export const metadata = { title: "Traces", description: "Search received traces by service, status, duration and time." };
 
 export default async function TracesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
@@ -41,7 +43,8 @@ export default async function TracesPage({ searchParams }: { searchParams: Promi
       </PageHeader>
       {f.notices.map((n) => <Notice key={n}>{n}</Notice>)}
 
-      <form action="/app/traces" method="get" className="mb-3 flex flex-wrap items-end gap-3 rounded-lg border border-line bg-paper p-3" data-testid="traces.filters" aria-label="Trace filters" role="search">
+      <FilterDisclosure active={chips.length}>
+      <form action="/app/traces" method="get" className="mb-3 flex flex-wrap items-end gap-3 rounded-control border border-rule bg-paper p-3" data-testid="traces.filters" aria-label="Trace filters" role="search">
         {w.range !== "1h" && <input type="hidden" name="range" value={w.range} />}
         <div className="flex flex-col gap-1">
           <label htmlFor="f-service" className="text-sm text-ink-3">Service (any span)</label>
@@ -65,17 +68,19 @@ export default async function TracesPage({ searchParams }: { searchParams: Promi
         <button type="submit" className="btn btn-primary" data-testid="traces.filters.apply">Apply filters</button>
         {hasFilters && <Link href={clear} className="btn" data-testid="traces.filters.clear">Clear filters</Link>}
       </form>
+      </FilterDisclosure>
 
       {hasFilters && (
         <ul className="mb-3 flex list-none flex-wrap gap-2 p-0" aria-label="Active filters" data-testid="traces.filters.chips">
           {chips.map((c) => (
             <li key={c.label}>
-              <Link href={`/app/traces${c.remove}`} className="btn" aria-label={`Remove filter ${c.label}`}>{c.label} <span aria-hidden="true">✕</span></Link>
+              <Link href={`/app/traces${c.remove}`} className="btn" aria-label={`Remove filter ${c.label}`}>{c.label}<Icon name="close" size={16} /></Link>
             </li>
           ))}
         </ul>
       )}
 
+      <div id="results" tabIndex={-1}>
       {!list.ok ? <ProblemState problem={list.error} resetHref={clear} /> : (
         <>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -110,6 +115,7 @@ export default async function TracesPage({ searchParams }: { searchParams: Promi
           )}
         </>
       )}
+      </div>
       <SamplingCaveat />
     </div>
   );

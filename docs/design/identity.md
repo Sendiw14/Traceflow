@@ -2,6 +2,8 @@
 
 **Status:** DRAFT 0.1.0 (2026-11-22) · **Owner:** Sonnet · **Spec:** §9.1 · Tokens: `design-tokens.md`
 
+> **Superseded in part by ADR-0007 (Solid Time, 2026-11-29):** the art direction, signal-path motif and mark below are replaced by redesign spec §5 and §6.4. **The voice rules stay.** Current mark (R1b): three ink bars cascading like a waterfall, deliberately unequal, crossed by one vertical tape-yellow playhead with a thin ink edge, on a 24 grid (`apps/web/src/components/brand/Mark.tsx`, `src/app/icon.svg`). Checked at 16 px (favicon) in a rendered image: the cascade and the playhead stay distinct. The lowercase wordmark converted to paths is due at R7.
+
 ## 1. Positioning line
 *Every request has a story. See the whole picture.* (from `PRD.md`). Used as hero eyebrow/H1 support; not repeated as slogan elsewhere.
 

@@ -1,25 +1,26 @@
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { CodeBlock } from "@/components/site/CodeBlock";
 import { Callout, DocArticle, H2 } from "@/components/site/Doc";
 import { GITHUB } from "@/components/site/SiteChrome";
 
-export const metadata = { title: "Deployment" };
+export const generateMetadata = () => pageMetadata("/docs/deployment", "Deployment", "Configure, start, update and stop a self-hosted TRACEFLOW stack.");
 
 const TOC = [{ id: "local", title: "Local stack" }, { id: "config", title: "Configuration" }, { id: "lifecycle", title: "Start, stop, update" }, { id: "data", title: "Data" }, { id: "operator", title: "Single-server operator deployment" }];
 
 export default function Deployment() {
   return (
-    <DocArticle path="/docs/deployment" title="Deployment" lead="The tested way to run TRACEFLOW is the local Docker Compose stack. A single-server operator configuration exists and has been validated, but it has not been deployed anywhere." toc={TOC}>
+    <DocArticle path="/docs/deployment" title="Deployment" lead="The tested way to run TRACEFLOW is the local Docker Compose stack. A single-server operator configuration exists. It has been validated, but not deployed anywhere." toc={TOC}>
       <H2 id="local">Local stack</H2>
-      <p><code>compose.yaml</code> defines these services: <code>postgres</code> (PostgreSQL 18.7), <code>trace-api</code>, <code>web</code>, <code>collector</code> (OpenTelemetry Collector contrib 0.165.0), the demo services <code>gateway</code>, <code>orders</code> and <code>inventory</code>, a <code>traffic</code> generator, and a one-shot <code>load</code> service. Setup steps are in <Link href="/docs/getting-started">Getting started</Link>.</p>
+      <p><code>compose.yaml</code> defines <code>postgres</code> (PostgreSQL 18.7), <code>trace-api</code>, <code>web</code>, <code>collector</code> (OpenTelemetry Collector contrib 0.165.0), the demo services <code>gateway</code>, <code>orders</code> and <code>inventory</code>, a <code>traffic</code> generator, and a one-shot <code>load</code> service. Setup steps are in <Link href="/docs/getting-started">Getting started</Link>.</p>
       <ul>
         <li>Only <code>web</code> is published, on <code>127.0.0.1:3000</code>. The networks <code>app</code>, <code>ingest</code>, <code>data</code> and <code>demo</code> are internal.</li>
-        <li>PostgreSQL is only on the <code>data</code> network. The web service is never on the <code>data</code> or <code>ingest</code> networks.</li>
+        <li>PostgreSQL is only on the <code>data</code> network. The web service joins neither <code>data</code> nor <code>ingest</code>.</li>
         <li>The web, trace-api, Collector and demo containers run with a read-only root filesystem and <code>no-new-privileges</code>.</li>
       </ul>
       <H2 id="config">Configuration</H2>
       <p><code>make env</code> creates <code>.env</code> from <code>.env.example</code>, filling every empty secret with random hex (<code>openssl rand -hex 32</code>). It never overwrites an existing file; move <code>.env</code> aside to regenerate the local secrets. The variables are:</p>
-      <div className="table-wrap"><table>
+      <div className="table-wrap" role="region" aria-label="Environment variables" tabIndex={0}><table>
         <caption className="sr-only">Environment variables</caption>
         <thead><tr><th scope="col">Variable</th><th scope="col">Meaning</th></tr></thead>
         <tbody>
@@ -30,7 +31,7 @@ export default function Deployment() {
         </tbody>
       </table></div>
       <p><code>TRACEFLOW_DATABASE_URL</code> is no longer in <code>.env</code>: Compose builds trace-api&apos;s connection string from the <code>traceflow_app</code> password, and the web service never holds trace-database credentials. The web service also receives <code>TRACE_API_URL</code> (<code>http://trace-api:8080</code> in Compose). Never commit <code>.env</code>.</p>
-      <p>The <code>operator-prod</code> sign-in reads these additional variables, which are not in the local template: <code>TRACEFLOW_PUBLIC_URL</code> (the https origin), <code>TRACEFLOW_AUTH_SECRET</code> (at least 32 characters), <code>TRACEFLOW_AUTH_DATABASE_URL</code>, <code>GITHUB_CLIENT_ID</code>, <code>GITHUB_CLIENT_SECRET</code> and <code>TRACEFLOW_OPERATOR_GITHUB_IDS</code> (comma-separated numeric GitHub user IDs). With any of them missing or invalid, <code>operator-prod</code> serves no sign-in and <code>/app</code> stays closed. The deployment runbook (below) explains how to set them.</p>
+      <p>The <code>operator-prod</code> sign-in reads these additional variables, which the local template leaves unset: <code>TRACEFLOW_PUBLIC_URL</code> (the https origin), <code>TRACEFLOW_AUTH_SECRET</code> (at least 32 characters), <code>TRACEFLOW_AUTH_DATABASE_URL</code>, <code>GITHUB_CLIENT_ID</code>, <code>GITHUB_CLIENT_SECRET</code> and <code>TRACEFLOW_OPERATOR_GITHUB_IDS</code> (comma-separated numeric GitHub user IDs). With any of them missing or invalid, <code>operator-prod</code> serves no sign-in and <code>/app</code> stays closed. The deployment runbook (below) explains how to set them.</p>
       <H2 id="lifecycle">Start, stop, update</H2>
       <CodeBlock label="Make targets" code={"make up      # docker compose up -d --build --wait\nmake ps      # service status\nmake logs    # recent logs\nmake down    # stop the stack"} copyId="docs.dep.copy-make" />
       <p>To pick up code changes, run <code>make up</code> again; it rebuilds the images.</p>

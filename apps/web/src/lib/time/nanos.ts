@@ -29,3 +29,6 @@ export function formatDuration(ns: string | bigint): string {
   const text = digits === 0 ? scaled.toString() : `${scaled / 10n ** BigInt(digits)}.${(scaled % 10n ** BigInt(digits)).toString().padStart(digits, "0")}`;
   return `${text} ${unit}`;
 }
+
+/** Milliseconds (captured demo data) in the same format as API durations. */
+export const formatMs = (ms: number) => formatDuration(String(Math.round(ms * 1e6)));

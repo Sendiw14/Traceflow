@@ -12,6 +12,10 @@ const demoFiles = [
   join(root, "components/trace/TraceDetail.tsx"),
   join(root, "components/overview/OverviewBody.tsx"),
   join(root, "components/overview/LatencyPanels.tsx"),
+  join(root, "components/icons/Icon.tsx"),
+  join(root, "components/brand/Mark.tsx"),
+  join(root, "components/ui/SystemState.tsx"),
+  join(root, "components/overview/AlignedCharts.tsx"),
 ];
 const FORBIDDEN = ["getIngestionStatus", "getSettings", "updateSettings", "updateRetention", "/app/settings", "/app/onboarding", "/login"];
 

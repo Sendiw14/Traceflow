@@ -12,7 +12,7 @@ export function RangeBar({ base, range, params = {} }: { base: string; range: Ra
           key={r}
           href={`${base}${qs({ ...params, range: r === "1h" ? undefined : r })}`}
           aria-current={r === range ? "true" : undefined}
-          className={`rounded-md border px-3 py-1 text-sm no-underline ${r === range ? "border-signal-strong bg-signal-tint font-semibold text-signal-strong" : "border-control bg-paper text-ink-2"}`}
+          className={`rounded-control border px-3 py-1 text-sm no-underline ${r === range ? "border-ink bg-wash font-semibold text-ink" : "border-edge bg-paper text-ink-2"}`}
         >
           {r}
         </Link>
@@ -23,7 +23,7 @@ export function RangeBar({ base, range, params = {} }: { base: string; range: Ra
 
 export function SamplingCaveat() {
   return (
-    <p className="mt-8 border-t border-line pt-3 text-xs text-ink-3" data-testid="sampling-caveat">
+    <p className="mt-8 border-t border-rule pt-3 text-xs text-ink-3" data-testid="sampling-caveat">
       Observed spans only; sampling is not reconstructed.
     </p>
   );

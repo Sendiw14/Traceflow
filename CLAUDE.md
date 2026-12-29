@@ -8,7 +8,8 @@
 
 1. Read `docs/specs/TRACEFLOW_FINAL_MASTER_PROMPT_V2.md` first. It is canonical (owner-adopted 2026-11-22). Previous integrated prompt, workflow and historical audit are reference-only, not competing mandates.
 2. Then read approved `docs/requirements/{PRD.md,scope.md,traceability.md,acceptance-criteria.md}`, `docs/architecture/` and ADRs, `api/openapi.yaml`, `docs/design/`, `docs/security/` and `docs/workflow/` if present.
-3. If M0/M1 docs do not exist yet, **create/review them before major coding**. Do not invent approvals or pretend missing source files were inspected.
+3. For frontend visual design, interaction, motion, information architecture and frontend technology, the redesign spec `docs/specs/TRACEFLOW_REDESIGN_MASTER_PROMPT.md` takes precedence over V2 once ADR-0007 is approved; V2 governs everything else.
+4. If M0/M1 docs do not exist yet, **create/review them before major coding**. Do not invent approvals or pretend missing source files were inspected.
 
 ## Preferred ownership (verify locally)
 
@@ -24,7 +25,7 @@
 - Correct trace IDs, timestamps, concurrent/missing spans, late arrivals, replay handling, sampling caveats, OTLP response semantics, and evidence-grounded service edges.
 - No unauthenticated public production ingestion. Separate read-only synthetic public demo deployment/data from operator private data.
 - No secrets, tokens, private trace data in commits, CI, prompts or screenshots. Server-side authz and no-store private data.
-- Maintain white-first art direction, WCAG 2.2 AA target, actual states/routes, reduced motion, clear diagnostic UX, and performance budgets.
+- Maintain white-first, light-only art direction as defined by the **Solid Time** frontend redesign ([`docs/specs/TRACEFLOW_REDESIGN_MASTER_PROMPT.md`](docs/specs/TRACEFLOW_REDESIGN_MASTER_PROMPT.md), change record [ADR-0007](docs/adr/0007-solid-time-frontend.md); it supersedes V2 9.1 art direction and the listed motion clauses for frontend work), plus the WCAG 2.2 AA target, actual states/routes, reduced motion, clear diagnostic UX, and performance budgets.
 - Do not skip M0/M1 contracts, silently change scope, merge failing CI, self-approve high-risk security decisions or claim unsupported completion.
 - Every task records requirement IDs, branch SHA, owned files, actual commands/results, reviewer, evidence, failures and next gate. `PASS/FAIL/NOT TESTED/BLOCKED` are required statuses.
 

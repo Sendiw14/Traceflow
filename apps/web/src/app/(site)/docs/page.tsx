@@ -1,9 +1,10 @@
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { Callout, DocArticle, H2 } from "@/components/site/Doc";
 import { CodeBlock } from "@/components/site/CodeBlock";
 import { GITHUB } from "@/components/site/SiteChrome";
 
-export const metadata = { title: "Documentation" };
+export const generateMetadata = () => pageMetadata("/docs", "Documentation", "What TRACEFLOW is, what works today, and where to start: setup, instrumentation, architecture, deployment and security.");
 
 const TOC = [{ id: "what", title: "What TRACEFLOW is" }, { id: "quickstart", title: "Quickstart" }, { id: "status", title: "What exists today" }, { id: "pages", title: "In these docs" }];
 
@@ -18,7 +19,7 @@ export default function DocsHome() {
       <p>Then open <code>http://127.0.0.1:3000/app</code>. The full walkthrough, including generating sample traces, is in <Link href="/docs/getting-started">Getting started</Link>.</p>
       <H2 id="status">What exists today</H2>
       <p>TRACEFLOW V1 is in development. This table is the honest state of the repository.</p>
-      <div className="table-wrap"><table>
+      <div className="table-wrap" role="region" aria-label="Implementation status" tabIndex={0}><table>
         <caption className="sr-only">Implementation status</caption>
         <thead><tr><th scope="col">Part</th><th scope="col">State</th></tr></thead>
         <tbody>

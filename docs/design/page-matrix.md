@@ -1,7 +1,9 @@
 # TRACEFLOW — Page Matrix (M1-D2)
 
 **Status:** DRAFT 0.1.0 (2026-11-22) · **Owner:** Sonnet · **Spec:** §8.1, §8.2, §10, §11 · **API:** `api/openapi.yaml` **0.2.0-draft** (main `ffd5b3c`; re-reviewed, see `openapi-consumer-review.md` §5)
-All results/gates are **NOT TESTED** (no code exists). R-IDs reference `openapi-consumer-review.md`; the 0.2.0 re-review resolved them (outcome noted inline as ✔).
+> **M1 plan, kept for its data mapping.** Every route is now built. Layout and behaviour follow the redesign spec §11 and §12; the behaviours that must hold are in [`contract-inventory.md`](contract-inventory.md); results are in [`redesign-r8-hardening.md`](../testing/redesign-r8-hardening.md). "NOT TESTED" below means at M1.
+
+ R-IDs reference `openapi-consumer-review.md`; the 0.2.0 re-review resolved them (outcome noted inline as ✔).
 
 ## 0. Shared rules (apply to every route; not repeated below)
 
@@ -220,3 +222,13 @@ The matrix above stays the design intent. Where the first implementation differs
 | `/docs` rendering | static MDX | TSX pages, rendered per request (the header depends on the profile); copy buttons; no MDX or syntax highlighter | static export later |
 
 Verified in M5 (real stack): J-02, J-03 (keyboard only), J-04, axe WCAG 2.2 A/AA on all nine app views including trace detail with inspector/tree/table open, 375 px reflow on every app route. See `docs/workflow/integration-log.md` M5-E. M5b adds axe (WCAG 2.2 A/AA) on `/`, `/docs/**`, `/demo` and the demo trace page, 375 px reflow on all of them, and the profile 404 rules.
+
+## Home, as rebuilt at R7 (2026-12-30) — replaces the `/` rows above
+| Aspect | Built |
+| --- | --- |
+| Chapters | Hero, Problem, Five requests, Features, Walkthrough, Architecture, Run it, Open source, Questions, final call |
+| No JavaScript | Same text and figures. The hero shows the flat waterfall; controls that cannot work are hidden |
+| Reduced motion | Same content; flat hero with two view buttons; both walkthrough states still; nothing pinned |
+| Pinned stages | Only from 1024 px wide and 640 px tall, with motion allowed and scripts on |
+| Under `operator-prod` | No demo link or demo action |
+| Metadata | `lib/metadata.ts`: indexable only under `public-demo`; canonical, sitemap and social image only with a valid `TRACEFLOW_PUBLIC_URL` |

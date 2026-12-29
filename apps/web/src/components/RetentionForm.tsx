@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDays } from "@/lib/format";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { updateRetention } from "@/app/app/settings/actions";
@@ -44,16 +45,16 @@ export function RetentionForm({ current, nextRun }: { current: number; nextRun: 
         </div>
         <button ref={trigger} type="submit" className="btn btn-primary" disabled={pending || !changed} data-testid="settings.retention.save">{pending ? "Saving…" : "Save retention"}</button>
       </div>
-      <p id="retention-help" className="mt-1 text-xs text-ink-3">Whole days, 1–90. Currently {current} days. Spans older than the limit are deleted by the hourly retention job.</p>
-      <p id="retention-error" role="alert" className="mt-1 text-sm text-error" data-testid="settings.retention.error">{error ?? ""}</p>
-      <p role="status" className="mt-1 text-sm" data-testid="settings.retention.saved">{saved !== null ? `Retention set to ${saved} days. Recorded in the audit log.` : ""}</p>
+      <p id="retention-help" className="mt-1 text-xs text-ink-3">Whole days, 1–90. Currently {formatDays(current)}. Spans older than the limit are deleted by the hourly retention job.</p>
+      <p id="retention-error" role="alert" className="mt-1 text-sm text-fault" data-testid="settings.retention.error">{error ?? ""}</p>
+      <p role="status" className="mt-1 text-sm" data-testid="settings.retention.saved">{saved !== null ? `Retention set to ${formatDays(saved)}. Recorded in the audit log.` : ""}</p>
 
-      <dialog ref={dialog} aria-labelledby="confirm-h" className="rounded-lg border border-line p-6 shadow-lg backdrop:bg-black/40" data-testid="settings.confirm" onClose={() => trigger.current?.focus()}>
-        <h2 id="confirm-h" className="m-0 text-lg font-semibold">Reduce retention to {Number.isNaN(parsed) ? "?" : parsed} days?</h2>
-        <p className="mt-2 max-w-md text-sm">Spans older than {Number.isNaN(parsed) ? "?" : parsed} days will be deleted at the next retention run{nextRun ? ` (${nextRun})` : ""}. This cannot be undone.</p>
+      <dialog ref={dialog} aria-labelledby="confirm-h" className="m-auto rounded-overlay border border-rule p-6 shadow-[var(--tf-shadow-overlay)] backdrop:bg-ink/30" data-testid="settings.confirm" onClose={() => trigger.current?.focus()}>
+        <h2 id="confirm-h" className="m-0 text-lg font-semibold">Reduce retention to {formatDays(parsed)}?</h2>
+        <p className="mt-2 max-w-md text-sm">Spans older than {formatDays(parsed)} will be deleted at the next retention run{nextRun ? ` (${nextRun})` : ""}. This cannot be undone.</p>
         <div className="mt-4 flex justify-end gap-2">
           <button type="button" className="btn" autoFocus onClick={() => dialog.current?.close()} data-testid="settings.confirm.cancel">Cancel</button>
-          <button type="button" className="btn btn-primary" onClick={submit} disabled={pending} data-testid="settings.confirm.ok">Reduce retention to {Number.isNaN(parsed) ? "?" : parsed} days</button>
+          <button type="button" className="btn btn-primary" onClick={submit} disabled={pending} data-testid="settings.confirm.ok">Reduce retention to {formatDays(parsed)}</button>
         </div>
       </dialog>
     </form>

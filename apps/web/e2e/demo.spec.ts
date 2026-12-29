@@ -59,3 +59,18 @@ test("public-demo serves the public site and docs", async ({ request }) => {
   const b = process.env.E2E_URL_PUBLIC_DEMO ?? "http://127.0.0.1:3101";
   for (const p of ["/", "/docs", "/docs/security", "/demo"]) expect((await request.get(`${b}${p}`)).status(), p).toBe(200);
 });
+
+test.describe("R6 demo additions", () => {
+  test.use({ baseURL: process.env.E2E_URL_PUBLIC_DEMO ?? "http://127.0.0.1:3101" });
+  test("'Start here' offers only entry points backed by data, all inside the demo", async ({ page }) => {
+    await page.goto("/demo");
+    const start = page.getByTestId("demo.start");
+    await expect(start).toBeVisible();
+    const hrefs = await start.getByRole("link").evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const h of hrefs) expect(h).toMatch(/^\/demo\/traces\/[0-9a-f]{32}/);
+    await start.getByRole("link").first().click();
+    await expect(page).toHaveURL(/\/demo\/traces\/[0-9a-f]{32}/);
+    await expect(page.getByTestId("trace.summary")).toBeVisible();
+  });
+});

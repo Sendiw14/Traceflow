@@ -19,6 +19,17 @@ describe("layoutGraph", () => {
   });
 });
 
+describe("layoutGraph cycles", () => {
+  it("a ring of 50 services becomes a left-to-right chain, not one far column", () => {
+    const names = Array.from({ length: 50 }, (_, i) => `svc-${String(i + 1).padStart(2, "0")}`);
+    const edges = names.map((n, i) => ({ source: n, target: names[(i + 1) % 50]! }));
+    const L = layoutGraph(names, edges);
+    expect(new Set(L.nodes.map((n) => n.layer)).size).toBe(50);
+    expect(L.byId.get("svc-01")!.layer).toBe(0);
+    expect(L.byId.get("svc-50")!.layer).toBe(49);
+  });
+});
+
 describe("nearest", () => {
   const l = layoutGraph(["a", "b", "c"], [{ source: "a", target: "b" }, { source: "a", target: "c" }]);
   it("moves to the neighbour in the requested direction", () => {

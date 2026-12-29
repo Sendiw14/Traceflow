@@ -1,0 +1,64 @@
+/*
+ * Solid Time design tokens (redesign spec §6, §7.1). The ONLY place raw colour values live in src/
+ * (styles/tokens.test.ts enforces it and checks these values against docs/design/tools/contrast.py).
+ * Mapped into Tailwind with @theme inline in app/globals.css.
+ */
+:root {
+  /* Colour: one job each (spec §5.2 law 2). */
+  --tf-paper: #FFFFFF;      /* page background */
+  --tf-bench: #F1F2F6;      /* work surfaces, wells */
+  --tf-rule: #D8DAE5;       /* decorative dividers only, never a control's only boundary */
+  --tf-edge: #74788F;       /* control borders, axes */
+  --tf-ink: #171A45;        /* primary text, structure, focus ring */
+  --tf-ink-2: #3B3F6B;      /* secondary text */
+  --tf-ink-3: #565B80;      /* quiet text */
+  --tf-tape: #FFD21F;       /* playhead tag, primary fill: never text on white, never the only cue */
+  --tf-wash: #FFF1B8;       /* selection and hover wash */
+  --tf-fault: #B8201E;      /* error only */
+  --tf-fault-wash: #FCEAE9; /* error surfaces */
+  --tf-ok: #0A6641;         /* explicit ok status and successful action only */
+
+  /* Service colours, slot = FNV-1a(name) % 6 (lib/service-color.ts). The name is always shown as text. */
+  --tf-svc-0: #7445CE;      /* violet */
+  --tf-svc-1: #4F6473;      /* steel */
+  --tf-svc-2: #6E2B58;      /* plum (orders) */
+  --tf-svc-3: #2A5CDA;      /* cobalt (gateway) */
+  --tf-svc-4: #3A2A8C;      /* indigo */
+  --tf-svc-5: #00756E;      /* teal (inventory) */
+
+  /* Space: 4 px base. */
+  --tf-space-2: 8px;
+  --tf-space-4: 16px;
+
+  /* Radius by role. */
+  --tf-radius-bar: 2px;     /* bars, tags */
+  --tf-radius-control: 6px; /* controls */
+  --tf-radius-overlay: 10px;/* overlays */
+
+  /* Elevation: one overlay shadow, with a rule border. */
+  --tf-shadow-overlay: 0 8px 32px rgb(23 26 69 / 0.14);
+
+  /* Layers. */
+  --tf-z-sticky: 10;
+  --tf-z-popover: 50;
+
+  /* Motion (spec §7.1). */
+  --tf-dur-quick: 150ms;
+  --tf-dur-hover: 180ms;
+  --tf-dur-move: 240ms;
+  --tf-dur-panel: 260ms;
+  --tf-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Type families: set by next/font/local in app/layout.tsx (--tf-font-archivo, --tf-font-atkinson-mono). */
+  --tf-font-sans: var(--tf-font-archivo), "tf-sans-fallback", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --tf-font-mono: var(--tf-font-atkinson-mono), "tf-mono-fallback", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

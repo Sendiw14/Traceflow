@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { EmptyState, Kpi } from "@/components/ui";
+import { EmptyState, Kpi, MeasureStrip } from "@/components/ui";
 import { formatCount, formatDateTime, formatFraction, formatPercentile, insufficientReason } from "@/lib/format";
 import { qs } from "@/lib/query/params";
 import type { Schemas } from "@/lib/server/data";
@@ -28,19 +28,19 @@ export function OverviewBody({ ov, service, neverIngested, w, base, onboardingHr
   const link = (tr: string | null, sp: string | null) => (tr ? `${base}/traces/${tr}${qs({ span: sp ?? undefined })}` : undefined);
   const pct = (key: "p50" | "p95" | "p99") => {
     const v = t.latency[key];
-    return v === null ? { value: "—", note: insufficientReason(key, n) } : { value: formatPercentile(v), note: undefined };
+    return v === null ? { value: "—", withheld: insufficientReason(key, n) } : { value: formatPercentile(v) };
   };
   return (
     <div data-testid="overview.kpis">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <MeasureStrip id="results">
         <Kpi testId="overview.kpi.requests" label="Requests" value={formatCount(t.request_count)} note="SERVER spans" />
         <Kpi testId="overview.kpi.error-rate" label="Error rate" value={formatFraction(t.error_fraction)} note={`${formatCount(t.error_count)} errors`} href={link(ex.latest_error_trace_id, ex.latest_error_span_id)} />
         <Kpi testId="overview.kpi.p50" label="p50" {...pct("p50")} />
         <Kpi testId="overview.kpi.p95" label="p95" {...pct("p95")} href={link(ex.slowest_trace_id, ex.slowest_span_id)} />
         <Kpi testId="overview.kpi.p99" label="p99" {...pct("p99")} />
         <Kpi testId="overview.kpi.traces" label="Traces" value={formatCount(ov.trace_count)} note="started in window" />
-      </div>
-      <p className="mt-2 text-xs text-ink-3" data-testid="overview.population">{t.population.note} n={formatCount(n)}.{ex.slowest_trace_id ? " “View example” under p95 opens the slowest request (server span)." : ""}</p>
+      </MeasureStrip>
+      <p className="mt-2 text-sm text-ink-3" data-testid="overview.population">{t.population.note} n={formatCount(n)}.{ex.slowest_trace_id ? " “View example” under p95 opens the slowest request (server span)." : ""}</p>
     </div>
   );
 }

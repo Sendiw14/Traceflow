@@ -1,9 +1,10 @@
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { CodeBlock } from "@/components/site/CodeBlock";
 import { Callout, DocArticle, H2 } from "@/components/site/Doc";
 import { GITHUB } from "@/components/site/SiteChrome";
 
-export const metadata = { title: "Getting started" };
+export const generateMetadata = () => pageMetadata("/docs/getting-started", "Getting started", "Start TRACEFLOW with Docker Compose, send sample traces and find your first request.");
 
 const TOC = [{ id: "prereq", title: "Prerequisites" }, { id: "install", title: "Install and start" }, { id: "traces", title: "Generate sample traces" }, { id: "find", title: "Find a trace" }, { id: "stop", title: "Stop" }, { id: "trouble", title: "Troubleshooting" }];
 
@@ -13,7 +14,7 @@ export default function GettingStarted() {
       <H2 id="prereq">Prerequisites</H2>
       <ul>
         <li>Docker with the Compose plugin (<code>docker compose</code>).</li>
-        <li><code>make</code> and <code>openssl</code>: <code>make env</code> uses <code>openssl rand</code> to create the service token.</li>
+        <li><code>make</code> and <code>openssl</code> (<code>make env</code> uses it to create the service token).</li>
         <li>Git, to clone <a href={GITHUB}>the repository</a>.</li>
       </ul>
       <H2 id="install">Install and start</H2>
