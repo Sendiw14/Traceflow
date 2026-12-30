@@ -5,7 +5,18 @@ A release is cut by moving `Unreleased` to a `## [x.y.z] - YYYY-MM-DD` section a
 
 ## [Unreleased]
 
-Readiness: (C) integrated functionality — see `docs/testing/release-evidence.md` for what is and is not verified.
+## [0.1.0] - 2026-12-30
+
+First release, for evaluation on your own machine. It is a preview, not a production release: readiness is (C) integrated functionality. See `docs/testing/release-evidence.md` for what is and is not verified.
+
+### Known limits
+- Not deployed anywhere yet. The production setup is validated as configuration only.
+- GitHub sign-in is tested against a simulated GitHub, not the real one.
+- No independent security review, no screen-reader pass and no WCAG conformance claim.
+- Public pages miss their largest-paint limit on a simulated slow phone (about 2.9 s; `/demo` 3.0 s).
+- Speed is measured on a developer machine, not on the 4 vCPU / 8 GB reference host.
+- The published images are built for `linux/amd64` only. The quick start builds from source and does not need them.
+- There is no private channel for vulnerability reports yet.
 
 ### Added
 - OTLP/HTTP binary Protobuf trace ingest (`POST /v1/traces`, gzip) with spec-conformant 200 / partial success / 400 / 413 / 415 / 429 / 503 responses; success only after the database commit.
