@@ -1,6 +1,6 @@
-# Release Evidence (M7 acceptance) — V1
+# Release Evidence — V1
 
-**As of:** 2026-11-25 · **Readiness level supported:** **(C) integrated functionality ready** on the local stack. **Not** (D) release candidate: owner-only items below are open. **Not** (E) public release.
+**As of:** 2026-12-30 (M7 acceptance 2026-11-25, updated after the Solid Time redesign and the Go security update) · **Readiness level supported:** **(C) integrated functionality ready** on the local stack. **Not** (D) release candidate: owner-only items below are open. **Not** (E) public release.
 Statuses: PASS · FAIL · NOT TESTED · BLOCKED. Every PASS links to a repeatable test or recorded run.
 
 ## Functional and correctness
@@ -17,7 +17,7 @@ Statuses: PASS · FAIL · NOT TESTED · BLOCKED. Every PASS links to a repeatabl
 | API | AC-API-02: cursor pagination no skip/dup; filter-bound cursor | PASS | TestPaginationNoSkipNoDuplicate |
 | API | AC-API-03: `private, no-store` on every response (API and /app pages) | PASS | contract tests; M5 manual header sweep |
 | Retention | hourly bounded deletes, audit of last run | PASS | TestRetentionDeletesOnlyExpiredTraces |
-| UX | AC-UX-01: every V1 route with real data + all states; no phantom links | PASS (automated) | Playwright 93/93 in CI; page matrix |
+| UX | AC-UX-01: every V1 route with real data + all states; no phantom links | PASS (automated) | Real stack 247 passed, 2 skipped (Chromium, Firefox, WebKit); fixture states 51 passed: CI 52632110396 |
 | UX | J-01 clean clone → trace found | PASS (CI 45495842392) | compose-smoke runs README quickstart verbatim (`scripts/readme-quickstart.sh`); Playwright J-02 finds the slow span |
 | UX | J-02/J-03/J-04 journeys (slow span, error span by keyboard, map → trace) | PASS (automated) | Playwright journeys in CI |
 | UX | Dense data: 200-row trace list (sort repaint 34 ms; 115 ms at 4× CPU), map 3 nodes | PASS (lab) / 50-node map NOT TESTED | `ui-acceptance.md` §4 |
@@ -54,7 +54,7 @@ Statuses: PASS · FAIL · NOT TESTED · BLOCKED. Every PASS links to a repeatabl
 | PERF-01 list p95 < 500 ms, detail p95 < 1 s, errors < 1 % | PASS (dev host) | same |
 | Aggregates under load incl. 7-day windows | PASS (0 errors / 5,397) with limitation: 7-day overview p95 1.8 s, dependencies 2.4 s | `benchmark-results.md` M7-PERF-02; shm finding fixed |
 | Reference 4 vCPU / 8 GB Linux host | **NOT TESTED** | owner provides host |
-| Public routes LCP ≤ 2.5 s, CLS ≤ 0.1 (lab) | PASS (lab, dev host): mobile LCP 2.04–2.25 s, CLS 0, scores 98–100; desktop LCP ≤ 0.58 s | `ui-acceptance.md` §1 (Lighthouse 12.8.2) |
+| Public routes LCP ≤ 2.5 s, CLS ≤ 0.1 (lab) | **FAIL** on LCP since the redesign: mobile medians 2.85–2.86 s on `/` and docs, 3.01 s on `/demo`. Owner exception 2026-12-30 | `redesign-r8-hardening.md` |
 
 ## Accessibility and responsive
 
@@ -62,7 +62,7 @@ Statuses: PASS · FAIL · NOT TESTED · BLOCKED. Every PASS links to a repeatabl
 | --- | --- | --- |
 | axe: no violations on every route (automated) | PASS | Playwright axe suite in CI |
 | 375 px no horizontal page overflow | PASS (automated) | Playwright reflow |
-| 360/768/1024/1440 + 200 % zoom screenshots; keyboard + screen-reader passes | PARTIAL: 104 screenshots; keyboard pass J-02/03/04 done; 4 defects fixed; VoiceOver NOT TESTED; 11 routes screenshotted but not visually reviewed; non-Chromium NOT TESTED | `ui-acceptance.md`, `accessibility-matrix.md` §M7 |
+| 360/768/1024/1440 + 200 % zoom screenshots; keyboard + screen-reader passes | PARTIAL: 104 screenshots; keyboard pass J-02/03/04 done; 4 defects fixed; VoiceOver NOT TESTED; Firefox and WebKit covered by Playwright, real Safari and phones NOT TESTED. The redesign was reviewed again at 320–1920 px | `ui-acceptance.md`, `accessibility-matrix.md` §M7, `redesign-review.md` |
 | WCAG 2.2 AA conformance claim | **NOT CLAIMED** | needs manual expert review |
 
 ## Owner actions required before (D) release candidate
