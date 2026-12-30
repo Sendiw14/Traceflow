@@ -6,13 +6,15 @@ test.beforeAll(requireStack);
 test("BFF: the browser never talks to trace-api and the token never reaches the page", async ({ page }) => {
   const api = new URL(process.env.TRACE_API_URL!);
   const hosts: string[] = [];
-  page.on("request", (r) => hosts.push(new URL(r.url()).host));
-  const bodies: Promise<string>[] = [];
-  page.on("response", (r) => { if (r.request().resourceType() === "document") bodies.push(r.text()); });
-  for (const p of ["/app", "/app/traces", "/app/map", "/app/settings"]) await page.goto(p);
+  let documents = 0;
+  page.on("request", (r) => { hosts.push(new URL(r.url()).host); if (r.resourceType() === "document") documents++; });
+  const html: string[] = [];
+  for (const p of ["/app", "/app/traces", "/app/map", "/app/settings"]) {
+    const res = await page.goto(p);
+    html.push(await res!.text()); // read it here: the browser drops the body on the next navigation
+  }
   expect(hosts).not.toContain(api.host);
-  const html = await Promise.all(bodies); // wait for every page, the last one included
-  expect(html).toHaveLength(4);
+  expect(documents).toBe(4); // no document escaped the check
   expect(html.some((h) => h.includes(process.env.TRACEFLOW_SERVICE_TOKEN!))).toBe(false);
 });
 
